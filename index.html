@@ -228,6 +228,8 @@ section.grp .fields{padding:0 16px 16px}
 .lock p{margin:0;color:var(--muted);max-width:34ch}
 .lock input{width:100%;max-width:420px;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);text-align:center}
 .lock .btn{max-width:420px}
+.bioicon{width:96px;height:96px;border-radius:50%;background:var(--accent-soft);color:var(--warn);display:grid;place-items:center}
+#bio-err{color:var(--bad);min-height:1.4em}
 .lock #lock-err{color:var(--bad);min-height:1.4em}
 .subbox{margin-top:16px;border-radius:12px;background:var(--sunk);padding:14px;display:flex;flex-direction:column;gap:14px}
 .subbox h3{font-size:19px;font-weight:700;margin:0}
@@ -286,6 +288,17 @@ section.grp .fields{padding:0 16px 16px}
     </div>
     <input type="file" id="in-lockqr" accept="image/*" hidden>
     <p class="note" id="lock-err" role="status"></p>
+  </div>
+</div>
+
+<div id="view-bio" hidden>
+  <div class="wrap lock">
+    <span class="bioicon"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 4.5A9 9 0 0 1 21 12"/><path d="M3.5 9A9 9 0 0 1 5 6.5"/><path d="M3 13a9 9 0 0 0 1 3.5"/><path d="M8 19.5a12 12 0 0 1-2-7.5 6 6 0 0 1 12 0v1"/><path d="M12 12v1.5a8 8 0 0 0 2.5 6"/><path d="M9 12a3 3 0 0 1 6 0v1.5a10 10 0 0 0 1 4.5"/><path d="M18 16.5a13 13 0 0 1-.5 3"/></svg></span>
+    <h1>Asset Capture</h1>
+    <p>Locked. Use your fingerprint or face to open it.</p>
+    <button type="button" class="btn primary block" id="btn-bio">Unlock with fingerprint</button>
+    <button type="button" class="linkb" id="btn-bio-code">Use the access code instead</button>
+    <p class="note" id="bio-err" role="status"></p>
   </div>
 </div>
 
@@ -712,7 +725,7 @@ let aiCtl = null, dirty = false;
 
 const missing = r => defsOf(r).req.filter(k => !String(r[k]||"").trim());
 const needText = (r, m) => "Needs "+m.slice(0,2).map(k=>defsOf(r).F[k].label.toLowerCase()).join(" and ")+(m.length>2?" and "+(m.length-2)+" more":"");
-function show(view){ $("view-lock").hidden = view!=="lock"; $("view-list").hidden = view!=="list"; $("view-edit").hidden = view!=="edit"; window.scrollTo(0,0); }
+function show(view){ $("view-bio").hidden = view!=="bio"; $("view-lock").hidden = view!=="lock"; $("view-list").hidden = view!=="list"; $("view-edit").hidden = view!=="edit"; window.scrollTo(0,0); }
 
 /* ---------- list view ---------- */
 let query = "";
@@ -1740,7 +1753,7 @@ function openExport(){
           records = left; renderList(); toast(left.length ? left.length+" assets could not be deleted. Try again." : "List cleared."); }})));
   });
 }
-const APP_VERSION = "2 Dec 2026, build 28";
+const APP_VERSION = "2 Dec 2026, build 29";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
@@ -1776,7 +1789,7 @@ function openHelp(){
     const p = await getPack();
     const key = el("input",{type:"password",id:"ocr-key",placeholder:"Paste your Online OCR key",autocomplete:"off",autocapitalize:"off",spellcheck:"false",style:"width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)"}); key.value = onlineKey();
     body.append(
-      installCard(),
+      installCard(), await bioCard(),
       el("div",{class:"opt"}, el("h3",{text:"Online OCR (optional)"}),
         el("p",{text: onlineKey() ? "Your key is saved on this phone ("+(keyService(onlineKey())==="claude"?"Claude":"Google")+"). Online OCR reads worn or stamped plates better and also suggests the asset type. It sends the photos to that service, so it needs signal." : "The on-phone reader needs nothing and keeps photos on the phone. Online OCR reads worn or stamped plates better and also suggests the asset type. It sends the photos to an online service using your own key."}),
         el("details",{}, el("summary",{text:"How to get a key"}), el("ol",{class:"steps",style:"margin-top:8px"},
@@ -1830,7 +1843,56 @@ async function doSync(say){
   } catch(e) {} finally { syncing = false; }
 }
 window.addEventListener("online", () => doSync(false));
+/* Fingerprint (or face) lock, optional, per phone. It uses the phone's own fingerprint or face unlock through the browser.
+   It stops someone who picks up the phone from opening the app; the access code still unlocks the lists the first time. */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+const bioId = () => { try { return localStorage.getItem("pmbh-bio")||""; } catch(e) { return ""; } };
+const bioSupported = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch(e) { return false; } };
+async function bioCheck(){   // resolves true when the phone confirmed the fingerprint, face or phone PIN
+  const id = bioId(); if (!id) return true;
+  const a = await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rpId:location.hostname, timeout:60000,
+    allowCredentials:[{type:"public-key", id:unb64u(id), transports:["internal"]}], userVerification:"required"}});
+  const flags = new Uint8Array(a.response.authenticatorData)[32];
+  return !!(flags & 0x04);   // the phone confirmed the user
+}
+async function bioEnable(){
+  const c = await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:"Asset Capture", id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)), name:"Asset Capture", displayName:"Asset Capture"},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}], timeout:60000, attestation:"none",
+    authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged"}}});
+  localStorage.setItem("pmbh-bio", b64u(c.rawId));
+}
+let bioOk = false, hiddenAt = 0;
+function showBio(){ bioOk = false; $("bio-err").textContent = ""; show("bio"); }
+$("btn-bio").onclick = async () => {
+  const btn = $("btn-bio"); btn.disabled = true; $("bio-err").textContent = "";
+  try { if (await bioCheck()) { bioOk = true; if (!booted) await boot(); else show(cur ? "edit" : "list"); } else $("bio-err").textContent = "Not confirmed. Try again."; }
+  catch(e) { $("bio-err").textContent = e && e.name==="NotAllowedError" ? "Cancelled or not recognised. Tap the button to try again." : "This phone could not check the fingerprint. Use the access code instead."; }
+  finally { btn.disabled = false; }
+};
+$("btn-bio-code").onclick = () => { $("lock-msg").textContent = "Type the access code to open the app. This turns the fingerprint lock off; you can turn it on again in Setup."; bioCodeMode = true; show("lock"); };
+let bioCodeMode = false, booted = false;
+document.addEventListener("visibilitychange", () => {   // lock again after 5 minutes away
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (bioId() && bioOk && hiddenAt && Date.now()-hiddenAt > 5*60*1000) showBio();
+});
+async function bioCard(){
+  const card = el("div",{class:"opt"}, el("h3",{text:"Fingerprint lock"}));
+  if (!(await bioSupported())) { card.append(el("p",{text:"This phone or browser does not offer fingerprint or face unlock to apps. You can still use the app as normal."})); return card; }
+  const on = !!bioId();
+  card.append(el("p",{text: on ? "On. The app asks for your fingerprint (or face, or phone PIN) when it opens, and again after 5 minutes away." : "Ask for your fingerprint (or face, or phone PIN) each time the app opens. Your saved assets stay on this phone either way."}));
+  const btn = el("button",{type:"button",class:"btn block"+(on?"":" primary"),text:on ? "Turn fingerprint lock off" : "Turn fingerprint lock on"});
+  btn.onclick = async () => { btn.disabled = true;
+    try {
+      if (on) { if (await bioCheck()) { localStorage.removeItem("pmbh-bio"); toast("Fingerprint lock is off."); } }
+      else { await bioEnable(); bioOk = true; toast("Fingerprint lock is on."); }
+      $("sheets").replaceChildren(); openHelp();
+    } catch(e) { toast(e && e.name==="NotAllowedError" ? "Cancelled. Nothing was changed." : "This phone could not set up the fingerprint lock."); btn.disabled = false; } };
+  card.append(btn); return card;
+}
 async function boot(){
+  booted = true;
   setTemplate(""); show("list"); renderReader();
   await loadRecords();
   setTimeout(() => { getOcr().catch(()=>{}); }, 2500);   // have the on-phone reader ready before it is needed
@@ -1874,7 +1936,7 @@ $("btn-unlock").onclick = async () => {
   const raw = $("lock-code").value.trim(), m = /code=([^&\s]+)/.exec(raw), code = m ? decodeURIComponent(m[1]) : raw, btn = $("btn-unlock");
   if (!cleanCode(code)) return;
   btn.disabled = true; btn.textContent = "Unlocking…"; $("lock-err").textContent = "";
-  try { PACK = await openPack(code); if (PACK) return boot(); $("lock-err").textContent = lockErr(); }
+  try { PACK = await openPack(code); if (PACK) { if (bioCodeMode) { try { localStorage.removeItem("pmbh-bio"); } catch(x) {} bioCodeMode = false; bioOk = true; } return booted ? show("list") : boot(); } $("lock-err").textContent = lockErr(); }
   catch(e) { $("lock-err").textContent = lockErr(e); }
   finally { btn.disabled = false; btn.textContent = "Unlock"; }
 };
@@ -1886,6 +1948,7 @@ $("btn-unlock").onclick = async () => {
   Store.ready = Store.init(); await Store.ready;
   try { PACK = await openPack(hc ? decodeURIComponent(hc[1]) : ""); } catch(e) { show("lock"); $("lock-err").textContent = lockErr(e); return; }
   if (!PACK) return show("lock");
+  if (bioId() && !hc) return showBio();
   await boot();
   if (hc) toast("Unlocked. The lists are now on this phone.");
 })();
