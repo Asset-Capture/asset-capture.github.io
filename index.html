@@ -276,9 +276,15 @@ section.grp .fields{padding:0 16px 16px}
   <div class="wrap lock">
     <img src="icon-192.png" alt="" class="logo" style="width:72px;height:72px;border-radius:18px">
     <h1>Asset Capture</h1>
-    <p id="lock-msg">This app opens by invitation. Open the link you were sent, or paste the link or access code here.</p>
+    <p id="lock-msg">This app opens by invitation. Open the link you were sent, or type the access code here.</p>
     <input type="text" id="lock-code" placeholder="Access code or invitation link" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Access code or invitation link">
     <button type="button" class="btn primary block" id="btn-unlock">Unlock</button>
+    <p class="note" style="margin:6px 0 0">Or use the QR code you were sent:</p>
+    <div class="row2" style="width:100%;max-width:420px">
+      <button type="button" class="btn" id="btn-lockscan">Scan QR code</button>
+      <button type="button" class="btn" id="btn-lockqr">Upload QR image</button>
+    </div>
+    <input type="file" id="in-lockqr" accept="image/*" hidden>
     <p class="note" id="lock-err" role="status"></p>
   </div>
 </div>
@@ -1051,8 +1057,8 @@ let zxP = null;
 const getZX = () => zxP || (zxP = (typeof ZXing!=="undefined" ? Promise.resolve() : loadScript("lib/zxing.min.js")).then(() => {
   const hints = new Map(); hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
   const r = new ZXing.MultiFormatReader(); r.setHints(hints); return r; }));
-async function decodeCanvas(c){
-  if ("BarcodeDetector" in window) { try { const codes = await new BarcodeDetector({formats:BC_FORMATS}).detect(c); const k = codes.find(x => x.rawValue && x.rawValue.length<=60); if (k) return k.rawValue; return ""; } catch(e) {} }
+async function decodeCanvas(c, maxLen){
+  if ("BarcodeDetector" in window) { try { const codes = await new BarcodeDetector({formats:BC_FORMATS}).detect(c); const k = codes.find(x => x.rawValue && x.rawValue.length<=(maxLen||60)); if (k) return k.rawValue; return ""; } catch(e) {} }
   try { const r = await getZX(); const bmp = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c))); return r.decode(bmp).getText(); } catch(e) { return ""; }
 }
 async function detectBarcode(blobs){
@@ -1734,7 +1740,7 @@ function openExport(){
           records = left; renderList(); toast(left.length ? left.length+" assets could not be deleted. Try again." : "List cleared."); }})));
   });
 }
-const APP_VERSION = "18 Nov 2026, build 27";
+const APP_VERSION = "2 Dec 2026, build 28";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
@@ -1830,6 +1836,40 @@ async function boot(){
   setTimeout(() => { getOcr().catch(()=>{}); }, 2500);   // have the on-phone reader ready before it is needed
 }
 const lockErr = e => { const c = e && e.code; return c==="bad" ? "That code was not accepted. Check the link you were sent." : c==="net" ? "No connection. Connect once to unlock; after that the app works offline." : "This phone could not unlock the app. Update the browser and try again."; };
+// Unlock from a QR code: a picture of it (screenshot, saved image) or the camera
+const unlockWith = text => { $("lock-code").value = text; $("btn-unlock").click(); };
+const codeFromQr = t => { const m = /code=([^&\s]+)/.exec(t||""); return m ? decodeURIComponent(m[1]) : (/^[A-Z0-9]{5}(-?[A-Z0-9]{5}){4}$/i.test((t||"").trim()) ? t.trim() : ""); };
+$("btn-lockqr").onclick = () => $("in-lockqr").click();
+$("in-lockqr").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  $("lock-err").textContent = "Reading the QR code…";
+  let text = "";
+  try { const bmp = await createImageBitmap(f); for (const side of [1600, 900, 2400]) { const k = Math.min(1, side/Math.max(bmp.width,bmp.height)), c = document.createElement("canvas");
+      c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height); text = await decodeCanvas(c, 400); if (text) break; } } catch(x) {}
+  const code = codeFromQr(text);
+  if (code) unlockWith(code); else $("lock-err").textContent = "No Asset Capture QR code was found in that picture. Try a clearer screenshot of it.";
+});
+$("btn-lockscan").onclick = () => {
+  let stream = null, alive = true, timer = 0;
+  const stop = () => { alive = false; clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); };
+  openSheet("Scan the QR code", async (body, close) => {
+    const video = el("video",{playsinline:true,muted:true,autoplay:true}), msg = el("div",{class:"note",role:"status",text:"Starting the camera…"});
+    body.append(el("div",{class:"scan"}, video, el("div",{class:"aim",style:"left:22%;right:22%;top:12%;bottom:12%"})), msg);
+    try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); }
+    catch(x) { msg.textContent = "The camera could not be opened. Use Upload QR image instead."; return; }
+    if (!alive) return stop();
+    video.srcObject = stream; try { await video.play(); } catch(x) {}
+    msg.textContent = "Point the camera at the QR code.";
+    const c = document.createElement("canvas");
+    const tick = async () => { if (!alive) return;
+      if (video.videoWidth) { const k = Math.min(1, 1000/video.videoWidth); c.width = Math.round(video.videoWidth*k); c.height = Math.round(video.videoHeight*k);
+        c.getContext("2d",{willReadFrequently:true}).drawImage(video,0,0,c.width,c.height);
+        const code = codeFromQr(await decodeCanvas(c, 400));
+        if (code && alive) { stop(); close(); unlockWith(code); return; } }
+      timer = setTimeout(tick, 250); };
+    tick();
+  }, stop);
+};
 $("btn-unlock").onclick = async () => {
   const raw = $("lock-code").value.trim(), m = /code=([^&\s]+)/.exec(raw), code = m ? decodeURIComponent(m[1]) : raw, btn = $("btn-unlock");
   if (!cleanCode(code)) return;
