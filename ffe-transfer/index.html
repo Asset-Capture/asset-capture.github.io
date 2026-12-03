@@ -179,6 +179,7 @@ section.grp .fields{padding:0 16px 16px}
 .pick .ph{color:var(--muted)}
 .pick .go{color:var(--muted);flex:none;display:grid}
 .pick .go svg{width:20px;height:20px}
+select.dd{width:100%;min-height:52px;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .itemcard{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk)}
 .itemcard .pic{flex:0 0 88px;height:88px;display:grid;place-items:center;background:var(--bg);border-radius:10px;color:var(--ink)}
 .itemcard .art{width:76px;height:76px}
@@ -402,7 +403,7 @@ let STEP_LAYOUT = [
   {id:"more",t:"Other",h:"Other details",sub:"Optional. Fill in what you know.",rest:true}];
 let LOCAL_TAG = ["position","parent","warrStart","warrEnd"];   // fields marked as local additions (not checked by the target system)
 let PICKERS = {};
-let ONLINE_OCR = true, LOOKUPS = [], PICKFILL = {}, DEFAULTS = {}, ITEM_ART = null;   // ITEM_ART: {key, codeKey, groupKey, bgKey} shows a drawing of the chosen item   // list name -> {title, strip, ph, hint, free}: overrides how a list's search sheet is worded
+let ONLINE_OCR = true, LOOKUPS = [], PICKFILL = {}, DEFAULTS = {}, ITEM_ART = null, COPY = {}, MAXBTN = 99, OCR_SNAP = [], OCR_DICT = null;   // ITEM_ART: {key, codeKey, groupKey, bgKey} shows a drawing of the chosen item   // list name -> {title, strip, ph, hint, free}: overrides how a list's search sheet is worded
 let TEXT = {
   appName:"FFE Transfer List Data Capture", subtitle:"PMBH Transfer Audit", target:"AFM", recordCol:"CSTDCRECORDIDTX",
   emptySteps:["Tap Add asset and take photos of the asset: the nameplate, the asset tag and any labels.","Check the make, model and serial that were read, then tap the asset type and room."],
@@ -418,7 +419,7 @@ function applyConfig(c){
   if (c.keys) KEYS = c.keys; if (c.skip) SKIP = new Set(c.skip);
   HINT = merge(HINT, c.hints); LABELS = merge(LABELS, c.labels); SCALE = merge(SCALE, c.scale); TEXT = merge(TEXT, c.text); PICKERS = merge(PICKERS, c.pickers);
   if (c.capture) CAPTURE = c.capture;
-  if ("onlineOcr" in c) ONLINE_OCR = !!c.onlineOcr; if (c.lookups) LOOKUPS = c.lookups; if (c.pickFill) PICKFILL = c.pickFill; if (c.defaults) DEFAULTS = c.defaults; if (c.itemArt) ITEM_ART = c.itemArt;
+  if ("onlineOcr" in c) ONLINE_OCR = !!c.onlineOcr; if (c.lookups) LOOKUPS = c.lookups; if (c.pickFill) PICKFILL = c.pickFill; if (c.defaults) DEFAULTS = c.defaults; if (c.itemArt) ITEM_ART = c.itemArt; if (c.copy) COPY = c.copy; if (c.maxButtons) MAXBTN = c.maxButtons; if (c.ocrSnap) OCR_SNAP = c.ocrSnap; if (c.ocrDict) OCR_DICT = c.ocrDict; snapIdx = null;
   lkIdx = {};
   if (c.steps) STEP_LAYOUT = c.steps;
   if (c.localTag) LOCAL_TAG = c.localTag;
@@ -646,12 +647,12 @@ function lkIndex(L){
   if (lkIdx[key]) return lkIdx[key];
   const idx = {}; const rows = (PACK && PACK.lists && PACK.lists[L.list]) || [];
   for (const [f,pr] of Object.entries(L.match||{})) { const m = idx[f] = new Map();
-    for (const o of rows) { const k = lkNorm(o[pr]); if (k.length<2) continue; const a = m.get(k); if (a) a.push(o); else m.set(k,[o]); } }
+    for (const o of rows) { const k = lkNorm(o[pr]); if (k.length<(L.minLen||2)) continue; const a = m.get(k); if (a) a.push(o); else m.set(k,[o]); } }
   return lkIdx[key] = idx;
 }
 function lkFind(L, r){
   const idx = lkIndex(L);
-  for (const f of Object.keys(L.match||{})) { const k = lkNorm(r[f]); if (k.length<3) continue;
+  for (const f of Object.keys(L.match||{})) { const k = lkNorm(r[f]); if (k.length<(L.minLen||3)) continue;
     const hits = idx[f] && idx[f].get(k); if (!hits) continue;
     if ((L.unique||[]).includes(f) && hits.length!==1) continue;
     return {f, hits}; }
@@ -672,6 +673,7 @@ function runLookups(){
       const own = L.match[m.f], canon = o[own];   // the list's own spelling of the number that matched
       if (canon && cur[m.f]!==canon && lkNorm(cur[m.f])===lkNorm(canon) && F[m.f] && !aiFilled.has(m.f)) { tmp[m.f] = canon; got[m.f] = canon; why[m.f] = null; }
     }
+    for (const [to,from] of Object.entries(COPY)) if (F[to] && F[from] && !String(tmp[to]||"").trim() && String(tmp[from]||"").trim()) { tmp[to] = got[to] = tmp[from]; why[to] = "same as "+F[from].label.toLowerCase().replace(/ \(.*\)$/,""); more = true; }
     if (!more) break; }
   let changed = false;
   for (const k of [...lkMine]) if (aiFilled.has(k) && !(k in got)) { delete cur[k]; aiFilled.delete(k); delete aiWhy[k]; lkMine.delete(k); changed = true; }
@@ -771,7 +773,7 @@ function itemCard(){
   const code = cur[ITEM_ART.codeKey]||"", grp = cur[ITEM_ART.groupKey]||"", bg = ITEM_ART.bgKey ? cur[ITEM_ART.bgKey] : "";
   const txt = el("div",{class:"grow"}, el("b",{text:v}), el("div",{class:"note",text:[code, grp].filter(Boolean).join(" · ")}),
     bg ? el("div",{class:"note",text:"AusHFG budget group "+bg}) : null,
-    aiWhy[k] && /check/i.test(aiWhy[k]) ? el("div",{class:"fnote bad",text:"Closest AusHFG item to this asset name. Check that it fits, or pick a better one."}) : null,
+    aiWhy[k] && /check/i.test(aiWhy[k]) ? el("div",{class:"fnote bad",text:"Closest "+F[k].label.replace(/ \(.*\)$/,"")+" to this asset name. Check that it fits, or pick a better one."}) : null,
     el("div",{class:"note",style:"margin-top:4px",text:"A simple drawing of this kind of item, to check it matches what is in front of you."}));
   const ph = cur.photos && cur.photos[0];
   if (ph) { const im = el("img",{class:"ph",alt:"Your photo. Tap to zoom",onclick:()=>openZoom(ph,0)}); Store.photoUrl(ph).then(u => { if (u) im.src = u; }); card.prepend(im); }
@@ -785,9 +787,11 @@ function itemSugg(k){
     const gc = String(cur[(ITEM_ART||{}).codeKey]||"").slice(0,4);
     let opts = head ? L.meta.filter(o => o.n && o.n.toUpperCase().split(":")[0].trim()===head && o.n!==v && (!gc || o.gc===gc))
                     : (cur.name ? searchList(L, String(cur.name).replace(/[^A-Za-z ]+/g," ").split(/\s+/).filter(w=>w.length>2).slice(0,2).join(" "), 8).map(t => L.meta.find(o=>o.t===t)).filter(Boolean) : []);
-    opts = opts.slice(0, 8); if (!opts.length) return;
-    box.append(el("div",{class:"cap",text: head ? "Other AusHFG items of this kind. Tap one if it fits better." : "AusHFG items that match the asset name"}));
-    for (const o of opts) { const b = el("button",{type:"button",class:"artrow",onclick:()=>{ pickItem(k, o); }}, o.t); b.insertAdjacentHTML("afterbegin", artFor(o.n)); box.append(b); }
+    opts = opts.slice(0, 60); if (!opts.length) return;
+    const what = (F[k].label||"item").replace(/ \(.*\)$/,"");
+    box.append(el("div",{class:"cap",text: head ? (opts.length===1 ? "One other "+what+" of this kind:" : opts.length+" other "+what+"s of this kind. Pick one if it fits better.") : what+"s that match the asset name"}));
+    if (opts.length<=MAXBTN) for (const o of opts) { const b = el("button",{type:"button",class:"artrow",onclick:()=>{ pickItem(k, o); }}, o.t); b.insertAdjacentHTML("afterbegin", artFor(o.n)); box.append(b); }
+    else box.append(el("select",{class:"dd",onchange:e=>{ const o = opts[+e.target.value]; if (o) pickItem(k, o); }}, el("option",{value:"",text:"Choose another "+what+"…"}), ...opts.map((o,i) => el("option",{value:String(i),text:o.t}))));
   });
   return box;
 }
@@ -795,6 +799,41 @@ function pickItem(k, o){
   const pf = PICKFILL[k] || {}; cur[k] = pf.store ? o[pf.store] : o.t; aiFilled.delete(k); delete aiWhy[k]; lkMine.delete(k); dirty = true;
   for (const [f,pr] of Object.entries(pf.fill||{})) if (F[f]) { cur[f] = o[pr]!=null ? String(o[pr]) : ""; aiFilled.add(f); aiWhy[f] = pf.why || "from the list"; lkMine.delete(f); }
   renderForm();
+}
+
+
+/* ---------- on-phone reading, tuned with the registers ----------
+   Text read from a photo is compared with every asset number, serial and model in the registers, allowing for the
+   letters the reader mixes up (O/0/D/Q, I/1/L, S/5, B/8, Z/2, G/6) and for numbers split by a space or dash.
+   A match replaces the raw read, so a slightly misread tag still finds the right asset. */
+let snapIdx = null;
+const ocrFold = s => String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/[ODQ]/g,"0").replace(/[IL|]/g,"1").replace(/S/g,"5").replace(/B/g,"8").replace(/Z/g,"2").replace(/G/g,"6");
+function snapIndex(){
+  if (snapIdx) return snapIdx; snapIdx = [];
+  for (const sp of OCR_SNAP) { const m = new Map();
+    for (const o of (PACK && PACK.lists[sp.list]) || []) { const v = o[sp.prop]; const k = ocrFold(v); if (k.length<(sp.min||5)) continue; const a = m.get(k); if (a) { if (!a.includes(v)) a.push(v); } else m.set(k,[v]); }
+    snapIdx.push({sp, m}); }
+  return snapIdx;
+}
+// Candidate strings from the read text: single tokens and runs of 2-3 neighbouring tokens joined (a tag read as "HMN 61177")
+function snapCands(text){
+  const out = new Set();
+  for (const line of String(text||"").toUpperCase().split(/\n/)) { const t = line.split(/[\s:;,()]+/).map(x=>x.replace(/[^A-Z0-9.\-\/]/g,"")).filter(Boolean);
+    for (let i=0;i<t.length;i++) for (let n=1;n<=3 && i+n<=t.length;n++) out.add(t.slice(i,i+n).join("")); }
+  return [...out];
+}
+function snapRead(text, merged){
+  if (!OCR_SNAP.length) return [];
+  const found = [], cands = snapCands(text);
+  for (const {sp, m} of snapIndex()) { if (merged[sp.key] && sp.keep) continue;
+    let best = null;
+    for (const c of cands) { const k = ocrFold(c); if (k.length<(sp.min||5)) continue;
+      let hit = m.get(k);
+      if (!hit && sp.tail) for (const [kk,v] of m) if (kk.length>=6 && k.endsWith(kk)) { hit = v; break; }   // stray characters before the number
+      if (hit && hit.length===1 && (!best || k.length>best.k.length)) best = {k, v:hit[0]}; }
+    if (best && merged[sp.key]!==best.v) { merged[sp.key] = best.v; merged.unclear = (merged.unclear||[]).filter(x=>x!==sp.key); found.push(sp.key); }
+  }
+  return found;
 }
 
 /* ---------- tiny helpers ---------- */
@@ -819,7 +858,7 @@ const timeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>
 const lists = {};
 /* The lists are built into the app in encrypted form (data.bin). An access code, normally delivered inside an
    invitation link, unlocks them once; after that they are kept on the phone. Nothing in the app can change them. */
-const PACK_VERSION = "2026-12-03-1244";
+const PACK_VERSION = "2026-12-03-1249";
 const cleanCode = c => String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const savedCode = () => { try { return localStorage.getItem(NS+"code")||""; } catch(e) { return ""; } };
 async function fetchPack(code){
@@ -1089,7 +1128,10 @@ function fieldNode(k){
   const set = v => { cur[k] = v; dirty = true; aiFilled.delete(k); delete aiWhy[k];
     if (k==="name") cur.nameManual = v.trim() !== buildName(cur);
     else if (NAMEPARTS.includes(k)) syncName(); };
-  if (f.type==="select") {
+  if (f.type==="select" && f.opts.length>MAXBTN) {
+    ctl = el("select",{id,class:"dd",onchange:e=>{ set(e.target.value); if (k==="condition" && !cur.assessDate && F.assessDate) cur.assessDate = today(); renderForm(); }},
+      el("option",{value:"",text:"Choose…"}), ...f.opts.map(o => { const op = el("option",{value:o,text:o}); if (String(cur[k]??"")===o) op.selected = true; return op; }));
+  } else if (f.type==="select") {
     ctl = el("div",{id,class:"opts",role:"group","aria-label":f.label}, f.opts.map((o,i) => {
       const b = el("button",{type:"button",class:"optb","aria-pressed":cur[k]===o?"true":"false",onclick:()=>{
         if (cur[k]===o) return; set(o); if (k==="condition" && !cur.assessDate) cur.assessDate = today(); renderForm(); }});
@@ -1113,7 +1155,7 @@ function fieldNode(k){
     ctl.value = cur[k]||"";
   }
   const node = el("div",{class:"f"+(aiFilled.has(k)?" ai":"")+(k==="name"?" namebox":"")}, lab, ctl, f.hint ? el("div",{class:"note",text:f.hint,style:"margin-top:4px"}) : null);
-  if (f.type==="select") lab.removeAttribute("for");
+  if (f.type==="select" && f.opts.length<=MAXBTN) lab.removeAttribute("for");
   if (k==="serial" && !cur.serial) node.append(el("button",{type:"button",class:"linkb",text:"No serial number on the asset: enter nil",onclick:()=>{ cur.serial = "nil"; dirty = true; renderForm(); }}));
   if (k==="name" && cur.nameManual && buildName(cur)) node.append(el("button",{type:"button",class:"linkb",text:"Rebuild the name from the fields above",onclick:()=>{ cur.nameManual = false; cur.name = buildName(cur); dirty = true; renderForm(); }}));
   if (k==="spec") {
@@ -1256,6 +1298,13 @@ function readNameplate(){ if (!cur || !cur.photos.length) return; return (reader
 const dicts = {};
 const JUNK = /^(UNKNOWN|UNSPECIFIED|UNCLASSIFIED|N\/A|NA|NIL|TBA|TBC|VARIOUS|GENERIC|OTHER|NONE)$/i;
 function getDict(){
+  if (OCR_DICT) return dicts._reg || (dicts._reg = Promise.resolve().then(() => { const makes = new Map();
+    for (const name of [].concat(OCR_DICT.lists||[])) for (const o of (PACK && PACK.lists[name]) || []) {
+      const mk = String(o[OCR_DICT.make]||"").trim(), md = String(o[OCR_DICT.model]||"").trim(), key = mk.toUpperCase();
+      if (key.length<3 || JUNK.test(key) || /^[\d\W]+$/.test(key)) continue;
+      let e = makes.get(key); if (!e) { e = {name:mk,n:0,models:new Set()}; makes.set(key,e); }
+      e.n++; if (md && !JUNK.test(md)) e.models.add(md); }
+    return makes; }));
   const src = specSrc();
   return dicts[src] || (dicts[src] = loadList(src).then(L => { const makes = new Map();
     for (const s of L.raw) { const p = s.split(" : ").map(x=>x.trim()); if (p.length<2) continue;
@@ -1342,6 +1391,8 @@ function openScanner(k){
             await w.setParameters({tessedit_pageseg_mode:"6"});   // one block of text, as on a tag
             let t = ""; try { t = (await w.recognize(await prep(blob,false,700))).data.text || ""; } finally { await w.setParameters({tessedit_pageseg_mode:"11"}); }
             if (!alive) return;
+            const sm = {}; snapRead(t, sm);
+            if (sm.asset_id) return done(sm.asset_id, "Found in the register");
             const id = findAssetId(t);
             if (id && id===lastId) return done(id);   // the same code twice in a row: a steady, complete read
             lastId = id || lastId;
@@ -1578,6 +1629,7 @@ async function readDevice(){
         for (const [inv, side, psm, opt] of passes) {
           if (res.strong>=3 && res.serial && res.model) break;
           if (stopRead || tagPhoto() || performance.now()-t0-firstMs > budget) break;
+          { const sm = {}; snapRead(res.text||"", sm); if (sm.asset_id || (sm.serial && sm.model_number)) break; }   // already matched a known asset: no need for more passes
           if (opt && opt.rot && (res.serial || res.model || res.make)) continue;   // only turn the photo when nothing useful was read upright
           if (psm!=="11") await w.setParameters({tessedit_pageseg_mode:psm});
           let r2, cv; try { cv = await prep(blob,inv,side,opt); r2 = parsePlate(wordsOf((await w.recognize(cv, {}, {text:true,blocks:true})).data), dict); } finally { if (psm!=="11") await w.setParameters({tessedit_pageseg_mode:"11"}); }
@@ -1596,6 +1648,7 @@ async function readDevice(){
     for (const res of results) for (const k of ["make","model_name","model","serial","manufacture_date","details","asset_id","asset_label","capacity","asset_type"]) if (!merged[k] && res[k]) { merged[k] = res[k]; if (res.unclear.includes(k)) merged.unclear.push(k); }
     ocrProgress = null;
     merged.model_number = merged.model; delete merged.model;
+    snapRead(texts.join("\n"), merged);
     if (!cur.barcode) merged.barcode = await detectBarcode(await Promise.all(photos.map(p=>Store.photoBlob(p))));
     if (!cur || cur.key!==forKey) return;
     $("rawpre").textContent = texts.join("\n\n"); $("rawtext").hidden = !texts.length;
