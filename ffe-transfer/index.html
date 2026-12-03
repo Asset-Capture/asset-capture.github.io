@@ -403,7 +403,7 @@ let STEP_LAYOUT = [
   {id:"more",t:"Other",h:"Other details",sub:"Optional. Fill in what you know.",rest:true}];
 let LOCAL_TAG = ["position","parent","warrStart","warrEnd"];   // fields marked as local additions (not checked by the target system)
 let PICKERS = {};
-let ONLINE_OCR = true, LOOKUPS = [], PICKFILL = {}, DEFAULTS = {}, ITEM_ART = null, COPY = {}, MAXBTN = 99, OCR_SNAP = [], OCR_DICT = null;   // ITEM_ART: {key, codeKey, groupKey, bgKey} shows a drawing of the chosen item   // list name -> {title, strip, ph, hint, free}: overrides how a list's search sheet is worded
+let ONLINE_OCR = true, LOOKUPS = [], PICKFILL = {}, DEFAULTS = {}, ITEM_ART = null, COPY = {}, MAXBTN = 99, OCR_SNAP = [], OCR_DICT = null, INSTALL_POPUP = false;   // ITEM_ART: {key, codeKey, groupKey, bgKey} shows a drawing of the chosen item   // list name -> {title, strip, ph, hint, free}: overrides how a list's search sheet is worded
 let TEXT = {
   appName:"FFE Transfer List Data Capture", subtitle:"PMBH Transfer Audit", target:"AFM", recordCol:"CSTDCRECORDIDTX",
   emptySteps:["Tap Add asset and take photos of the asset: the nameplate, the asset tag and any labels.","Check the make, model and serial that were read, then tap the asset type and room."],
@@ -419,7 +419,7 @@ function applyConfig(c){
   if (c.keys) KEYS = c.keys; if (c.skip) SKIP = new Set(c.skip);
   HINT = merge(HINT, c.hints); LABELS = merge(LABELS, c.labels); SCALE = merge(SCALE, c.scale); TEXT = merge(TEXT, c.text); PICKERS = merge(PICKERS, c.pickers);
   if (c.capture) CAPTURE = c.capture;
-  if ("onlineOcr" in c) ONLINE_OCR = !!c.onlineOcr; if (c.lookups) LOOKUPS = c.lookups; if (c.pickFill) PICKFILL = c.pickFill; if (c.defaults) DEFAULTS = c.defaults; if (c.itemArt) ITEM_ART = c.itemArt; if (c.copy) COPY = c.copy; if (c.maxButtons) MAXBTN = c.maxButtons; if (c.ocrSnap) OCR_SNAP = c.ocrSnap; if (c.ocrDict) OCR_DICT = c.ocrDict; snapIdx = null;
+  if ("onlineOcr" in c) ONLINE_OCR = !!c.onlineOcr; if (c.lookups) LOOKUPS = c.lookups; if (c.pickFill) PICKFILL = c.pickFill; if (c.defaults) DEFAULTS = c.defaults; if (c.itemArt) ITEM_ART = c.itemArt; if (c.copy) COPY = c.copy; if (c.maxButtons) MAXBTN = c.maxButtons; if (c.ocrSnap) OCR_SNAP = c.ocrSnap; if (c.ocrDict) OCR_DICT = c.ocrDict; if (c.installPopup) INSTALL_POPUP = true; snapIdx = null;
   lkIdx = {};
   if (c.steps) STEP_LAYOUT = c.steps;
   if (c.localTag) LOCAL_TAG = c.localTag;
@@ -858,7 +858,7 @@ const timeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>
 const lists = {};
 /* The lists are built into the app in encrypted form (data.bin). An access code, normally delivered inside an
    invitation link, unlocks them once; after that they are kept on the phone. Nothing in the app can change them. */
-const PACK_VERSION = "2026-12-03-1249";
+const PACK_VERSION = "2026-12-03-1259";
 const cleanCode = c => String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const savedCode = () => { try { return localStorage.getItem(NS+"code")||""; } catch(e) { return ""; } };
 async function fetchPack(code){
@@ -2053,7 +2053,7 @@ function openExport(){
 const APP_VERSION = "3 Dec 2026, build 1";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) { renderList(); maybeInstallPopup(); } });
 window.addEventListener("appinstalled", () => { installEvt = null; if (!$("view-list").hidden) renderList(); toast("Installed. Open it from your home screen from now on."); });
 async function doInstall(ev){
   if (!installEvt) return openHelp();
@@ -2063,6 +2063,25 @@ async function doInstall(ev){
   if (!btn) return;
   if (ok) { installEvt = null; btn.classList.remove("primary","ai"); btn.classList.add("good"); btn.textContent = "Installed ✓ Open it from your home screen"; if (btn.classList.contains("chip")) btn.remove(); }
   else { btn.disabled = false; btn.textContent = label; toast("Not installed. Tap Install app to try again."); }
+}
+/* Install prompt when the app opens in the browser (ui.installPopup). Not shown when it is already installed:
+   it runs installed (standalone), or Chrome reports it installed, or Chrome offers no install (it is then already on the phone). */
+let installAsked = false;
+async function maybeInstallPopup(){
+  if (!INSTALL_POPUP || installAsked || isInstalled()) return;
+  try { if (sessionStorage.getItem(NS+"noinstall") || localStorage.getItem(NS+"installed")) return; } catch(e) {}
+  try { if (navigator.getInstalledRelatedApps && (await navigator.getInstalledRelatedApps()).length) return; } catch(e) {}
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  if (!ios) for (let i=0; i<20 && !installEvt; i++) await new Promise(r => setTimeout(r, 200));   // Chrome says within a few seconds whether it can install
+  if (installAsked || isInstalled() || (!ios && !installEvt) || $("sheets").children.length) return;
+  installAsked = true;
+  openSheet("Install "+TEXT.appName, (body, close) => {
+    body.append(el("p",{style:"margin:0",text:"Put the app on your home screen. It then opens full screen and works without signal."}));
+    if (installEvt) body.append(el("button",{type:"button",class:"btn primary block",text:"Install app",onclick:async ev => { await doInstall(ev); if (!installEvt) setTimeout(close, 1200); }}));
+    else body.append(installCard());
+    body.append(el("button",{type:"button",class:"btn block",text:"Not now",onclick:()=>{ try { sessionStorage.setItem(NS+"noinstall","1"); } catch(e) {} close(); }}));
+    if (ios) body.append(el("button",{type:"button",class:"linkb",text:"It is already on my home screen",onclick:()=>{ try { localStorage.setItem(NS+"installed","1"); } catch(e) {} close(); }}));
+  });
 }
 function installCard(){
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), card = el("div",{class:"opt"}, el("h3",{text:"Install on this phone"}));
@@ -2245,7 +2264,8 @@ async function boot(){
   booted = true;
   setTemplate(""); show("list"); renderReader();
   await loadRecords();
-  setTimeout(() => { getOcr().catch(()=>{}); }, 2500);   // have the on-phone reader ready before it is needed
+  setTimeout(() => { getOcr().catch(()=>{}); }, 2500);
+  maybeInstallPopup();   // have the on-phone reader ready before it is needed
 }
 const lockErr = e => { const c = e && e.code; return c==="bad" ? "That code was not accepted. Check the link you were sent." : c==="net" ? "No connection. Connect once to unlock; after that the app works offline." : "This phone could not unlock the app. Update the browser and try again."; };
 // Unlock from a QR code: a picture of it (screenshot, saved image) or the camera

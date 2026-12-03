@@ -27,5 +27,11 @@
   }
  ],
  "id": "./",
- "description": "Capture FF&E and medical equipment for the PMBH Transfer Audit lists."
+ "description": "Capture FF&E and medical equipment for the PMBH Transfer Audit lists.",
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://asset-capture.github.io/ffe-transfer/manifest.webmanifest"
+  }
+ ]
 }
