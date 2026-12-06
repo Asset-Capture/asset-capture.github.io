@@ -857,13 +857,13 @@ let draftSig = "";
 // Saved twice: at once into the phone's quick storage (it survives even an instant reload), and into the main storage.
 function draftNow(){
   if (!cur || !dirty) return null;
-  const d = {rec:cur, isNew:curIsNew, added:curAdded, step, ai:[...aiFilled], why:aiWhy, at:Date.now()};
-  const sig = JSON.stringify(d.rec)+step; if (sig===draftSig) return null; draftSig = sig;
+  const d = {rec:cur, isNew:curIsNew, added:curAdded, step, ai:[...aiFilled], why:aiWhy, reading:readPending, at:Date.now()};
+  const sig = JSON.stringify(d.rec)+step+readPending; if (sig===draftSig) return null; draftSig = sig;
   try { localStorage.setItem("pmbh-draft", JSON.stringify(d)); } catch(e) {}
   return d;
 }
 async function saveDraft(){ const d = draftNow(); if (d) { try { await Store.setKV("draft", JSON.parse(JSON.stringify(d))); } catch(e) {} } }
-function clearDraft(){ draftSig = ""; try { localStorage.removeItem("pmbh-draft"); } catch(e) {} Store.setKV("draft", null).catch(()=>{}); }
+function clearDraft(){ draftSig = ""; readPending = false; readGen++; activeRead = 0; wakeOff(); try { localStorage.removeItem("pmbh-draft"); } catch(e) {} Store.setKV("draft", null).catch(()=>{}); }
 setInterval(saveDraft, 1000);
 document.addEventListener("input", () => saveDraft());                       // after each keystroke
 document.addEventListener("click", () => setTimeout(saveDraft, 0));          // after each tap (choices, lists, steps)
@@ -878,7 +878,8 @@ async function restoreDraft(){
   cur = d.rec; curIsNew = !!d.isNew; curAdded = d.added || []; aiFilled = new Set(d.ai||[]); aiWhy = d.why || {}; dirty = true;
   setTemplate(cur.tpl || ""); step = Math.min(d.step||0, STEPS.length-1);
   renderTplPick(); renderPhotos(); renderForm(); show("edit");
-  toast("Your unsaved asset was kept. Carry on where you left off.");
+  if (d.reading && cur.photos.length) { readPending = true; toast("Your unsaved asset was kept. Reading the photos again."); setTimeout(() => { if (cur && cur.key===d.rec.key && readPending && !activeRead) resumeRead(); }, 800); }
+  else toast("Your unsaved asset was kept. Carry on where you left off.");
   return true;
 }
 
@@ -1194,7 +1195,7 @@ async function addFiles(fileList){
   setAi({busy:true,msg:"Saving photo…"});
   const added = [];
   for (const f of files) {
-    try { const b = await shrink(f); const p = await Store.addPhoto(b); cur.photos.push(p); curAdded.push(p); added.push(p); dirty = true; saveDraft(); }
+    try { const b = await shrink(f); const p = await Store.addPhoto(b); cur.photos.push(p); curAdded.push(p); added.push(p); dirty = true; readPending = true; saveDraft(); }
     catch(e) { toast("That file could not be read as a photo."); }
   }
   renderPhotos();
@@ -1231,6 +1232,29 @@ function setAi(s){
   if (s.retry) box.append(el("button",{type:"button",text:"Read again",onclick:readNameplate}));
   if (s.online && onlineOk()) box.append(el("button",{type:"button",text:"Try Online OCR",onclick:readOnline}));
 }
+/* Reading that is never lost: phones pause an app that is minimised, so the reading is marked as unfinished
+   (and kept with the draft) until it ends. It carries on when the app comes back, after a reload too.
+   Time spent away does not count against the reading's time limits, and the screen stays on while it reads. */
+let readPending = false, readGen = 0, activeRead = 0, wake = null, hidMs = 0, hidAt = 0, hideCount = 0, lastBeat = 0, readRetries = 0, readLoaded = false;
+const activeNow = () => performance.now() - hidMs - (hidAt ? performance.now()-hidAt : 0);
+const beat = () => { lastBeat = activeNow(); };
+async function wakeOn(){ if (wake || document.hidden || !navigator.wakeLock) return; try { const w = await navigator.wakeLock.request("screen"); if (!readPending) { w.release().catch(()=>{}); return; } wake = w; w.addEventListener("release", () => { if (wake===w) wake = null; }); } catch(e) {} }
+function wakeOff(){ const w = wake; wake = null; if (w) w.release().catch(()=>{}); }
+function readBegin(){ const gen = ++readGen; activeRead = gen; readLoaded = false; readPending = true; beat(); wakeOn(); saveDraft(); return gen; }
+function readFinish(gen, done){ if (activeRead===gen) activeRead = 0; if (done && gen===readGen) { readPending = false; readRetries = 0; wakeOff(); saveDraft(); } }
+function resumeRead(){ if (!cur || !cur.photos.length) { readPending = false; return; } if (++readRetries > 3) { readPending = false; readRetries = 0; wakeOff(); return setAi({bad:true,retry:true,msg:"The reading kept being interrupted. Tap Read again, and keep the app open until it finishes."}); } clearTimeout(readTimer); setAi({busy:true,msg:"Carrying on reading the photos…"}); readNameplate(); }
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (!hidAt) hidAt = performance.now(); hideCount++; return; }
+  if (hidAt) { hidMs += performance.now()-hidAt; hidAt = 0; }
+  beat();
+  if (readPending && cur) { wakeOn(); setTimeout(() => { if (readPending && cur && !activeRead && !document.hidden) resumeRead(); }, 500); }
+});
+// Safety net: if the on-phone reader stops moving for 30 s while the app is open (the phone stopped it while away), start it again.
+setInterval(() => {
+  if (!activeRead || !readLoaded || document.hidden || !cur || activeNow()-lastBeat < 30000) return;
+  readGen++; activeRead = 0; const old = ocrP; ocrP = null; if (old) old.then(w => w.terminate()).catch(()=>{});
+  resumeRead();
+}, 3000);
 function readNameplate(){ if (!cur || !cur.photos.length) return; return (reader==="online" && onlineOk()) ? readOnline() : readDevice(); }
 
 // Makes and models already in AFM, taken from the template's specification list ("TYPE : MAKE : MODEL").
@@ -1348,7 +1372,7 @@ function getOcr(){
     try { const r = await fetch("ocr/eng-lang.bin"); if (r.ok) data = new Uint8Array(await r.arrayBuffer()); } catch(e) {}
     if (!data || data.length < 100000) { const r = await fetch("ocr/eng-lang.json"); if (!r.ok) throw new Error("language data"); const b = atob((await r.json())[0]); data = new Uint8Array(b.length); for (let i=0;i<b.length;i++) data[i] = b.charCodeAt(i); }
     const w = await timeout(Tesseract.createWorker([{code:"eng",data}], 1, {workerPath:base+"worker.min.js", corePath:base, workerBlobURL:false, cacheMethod:"none",
-      logger:m => { if (ocrProgress && m.status==="recognizing text") ocrProgress(m.progress); }, errorHandler:()=>{}}), 90000);
+      logger:m => { beat(); if (ocrProgress && m.status==="recognizing text") ocrProgress(m.progress); }, errorHandler:()=>{}}), 90000);
     await w.setParameters({tessedit_pageseg_mode:"11", preserve_interword_spaces:"1"});
     return w;
   })();
@@ -1535,29 +1559,32 @@ async function readDevice(){
   if (!cur || !cur.photos.length) return;
   stopRead = false;
   if (aiCtl) aiCtl.abort();
+  const gen = readBegin(), hid0 = hideCount, live = () => gen===readGen && cur && cur.key===forKey;
   const forKey = cur.key, first = !ocrP, photos = byTag(cur.photos).slice(0,8);
   setAi({busy:true,msg: first ? "Getting the on-phone reader ready. The first time takes a little longer…" : "Reading on this phone…"});
   try {
     const [w, dict] = await Promise.all([getOcr(), getDict()]);
+    if (!live()) return; beat(); readLoaded = true;
     const merged = {unclear:[]}, texts = [], todo = photos.filter(p => !ocrCache.has(Store.pkey(p)));
     let n = 0;
     for (const p of photos) {
       const key = Store.pkey(p);
       if (!ocrCache.has(key) && !stopRead) {
         n++; const blob = await Store.photoBlob(p); if (!blob) continue;
-        ocrProgress = pr => { if (cur && cur.key===forKey && !stopRead) setAi({busy:true,stopDevice:true,msg:"Reading on this phone… photo "+n+" of "+todo.length+", "+Math.round(pr*100)+"%"}); };
-        const t0 = performance.now(), firstCanvas = await prep(blob,false,1800);
+        ocrProgress = pr => { if (live() && !stopRead) setAi({busy:true,stopDevice:true,msg:"Reading on this phone… photo "+n+" of "+todo.length+", "+Math.round(pr*100)+"%"}); };
+        const t0 = activeNow(), firstCanvas = await prep(blob,false,1800); if (!live()) return;
         let res = parsePlate(wordsOf((await w.recognize(firstCanvas, {}, {text:true,blocks:true})).data), dict);
         // weak read: try light-on-dark, then a smaller copy (very large lettering, as on a close-up label, reads badly at full size)
         // keep trying while the serial or model is missing: tables with drawn boxes and very large lettering often need another pass
         const score = r => r.strong + (r.serial?20:0) + (r.model?10:0) + (r.make?3:0);
         let bestCanvas = firstCanvas;
-        const firstMs = performance.now()-t0, budget = Math.min(9000, Math.max(3500, firstMs*2.5));   // extra attempts get a few seconds, scaled to this phone's speed
+        const firstMs = activeNow()-t0, budget = Math.min(9000, Math.max(3500, firstMs*2.5));   // extra attempts get a few seconds, scaled to this phone's speed
         const tagPhoto = () => (res.asset_id || res.asset_label) && !(res._anchors && (res._anchors[RE_SERIAL.source] || res._anchors[RE_MODEL.source]));
         const passes = [[false,1800,"11",{flat:true}],[false,1500,"6"],[false,1400,"11",{rot:90}],[false,1400,"11",{rot:270}],[false,900,"11"],[true,1800,"11"],[false,700,"11"]];
         for (const [inv, side, psm, opt] of passes) {
           if (res.strong>=3 && res.serial && res.model) break;
-          if (stopRead || tagPhoto() || performance.now()-t0-firstMs > budget) break;
+          if (stopRead || !live() || tagPhoto() || activeNow()-t0-firstMs > budget) break;
+          beat();
           if (opt && opt.rot && (res.serial || res.model || res.make)) continue;   // only turn the photo when nothing useful was read upright
           if (psm!=="11") await w.setParameters({tessedit_pageseg_mode:psm});
           let r2, cv; try { cv = await prep(blob,inv,side,opt); r2 = parsePlate(wordsOf((await w.recognize(cv, {}, {text:true,blocks:true})).data), dict); } finally { if (psm!=="11") await w.setParameters({tessedit_pageseg_mode:"11"}); }
@@ -1565,8 +1592,8 @@ async function readDevice(){
           else for (const k of ["make","model","model_name","serial","manufacture_date","asset_id","asset_label","capacity","asset_type"]) if (!res[k] && r2[k]) res[k] = r2[k];
         }
         try { await zoomRead(w, bestCanvas, res, blob); } catch(e) {}
-        ocrCache.set(key, res);
-        if (!cur || cur.key!==forKey) return;
+        if (!live()) return;
+        ocrCache.set(key, res); beat();
       }
       const res = ocrCache.get(key); if (!res) continue;
       if (res.text) texts.push(res.text);
@@ -1577,9 +1604,10 @@ async function readDevice(){
     ocrProgress = null;
     merged.model_number = merged.model; delete merged.model;
     if (!cur.barcode) merged.barcode = await detectBarcode(await Promise.all(photos.map(p=>Store.photoBlob(p))));
-    if (!cur || cur.key!==forKey) return;
+    if (!live()) return;
     $("rawpre").textContent = texts.join("\n\n"); $("rawtext").hidden = !texts.length;
-    const got = await applyRead(merged, forKey); if (!got) return;
+    const got = await applyRead(merged, forKey); if (!got || !live()) return;
+    readFinish(gen, true);
     const un = (merged.unclear.includes("make") ? " The make is a guess." : "")+(merged.unclear.includes("model") ? " The model number was matched to the closest one already in AFM." : "");
     const miss = [!cur.id && "asset tag", !(cur.make && cur.model && cur.serial) && "nameplate"].filter(Boolean);
     const more = miss.length ? " Not found yet: "+miss.join(" and ")+". Take a closer photo of it to fill in more." : "";
@@ -1587,8 +1615,11 @@ async function readDevice(){
       : (texts.length ? "Nothing new was found in these photos."+more+" You can also open the text below." : "No text could be read. Retake the photo closer, square on and out of glare.")});
   } catch(e) {
     ocrProgress = null;
+    if (!live()) return;
+    if (hideCount!==hid0) { readFinish(gen, false); if (!document.hidden) setTimeout(() => { if (readPending && cur && !activeRead) resumeRead(); }, 500); return; }   // stopped by the phone while away: carry on
+    readFinish(gen, true);
     if (cur && cur.key===forKey) setAi({bad:true, retry:true, online:true, msg:"The on-phone reader could not start in this view."+(onlineOk()?" Try Online OCR, or type the details.":" Type the details below.")});
-  }
+  } finally { ocrProgress = null; readFinish(gen, false); }
 }
 
 /* --- reader 2: Online OCR. Photos are sent to an online vision model; needs a connection and a key held on this phone only. --- */
@@ -1724,11 +1755,12 @@ async function callGoogle(prompt, imgs, ctl, onBusy){
 async function readOnline(){
   if (!cur || !cur.photos.length) return;
   if (!onlineOk()) return openHelp();
-  if (!Store.online()) return setAi({bad:true,retry:true,msg:"No connection. Use the on-phone reader now, and Online OCR when you have signal."});
+  if (!Store.online()) return readDevice();   // no signal: read on the phone so the reading is never left undone
   if (aiCtl) aiCtl.abort();
-  const ctl = aiCtl = new AbortController(), forKey = cur.key, t0 = Date.now();
+  const gen = readBegin(), hid0 = hideCount;
+  const ctl = aiCtl = new AbortController(), forKey = cur.key, t0 = activeNow();
   let slow = false;
-  const tick = setInterval(() => { if (aiCtl!==ctl || !cur || cur.key!==forKey) return clearInterval(tick); const sec = Math.round((Date.now()-t0)/1000);
+  const tick = setInterval(() => { if (aiCtl!==ctl || !cur || cur.key!==forKey) return clearInterval(tick); beat(); const sec = Math.round((activeNow()-t0)/1000);
     if (sec>=40) { slow = true; clearInterval(tick); ctl.abort(); return; }
     const box = $("aistatus"), g = box && box.querySelector(".grow"); if (g && /^Online OCR is (reading|busy)/.test(g.textContent)) g.textContent = g.textContent.replace(/ \(\d+ s\)$/,"")+" ("+sec+" s)"; }, 1000);
   setAi({busy:true,msg:"Online OCR is reading the photos…",stop:true});
@@ -1745,23 +1777,27 @@ async function readOnline(){
     if (!out.barcode && !cur.barcode) out.barcode = await detectBarcode(blobs);
     $("rawtext").hidden = true;
     const got = await applyRead(out, forKey); if (!got) return;
+    readFinish(gen, true);
     const unclear = Array.isArray(out.unclear) ? out.unclear.filter(k => typeof k==="string" && KEYMAP[k] && typeof out[k]==="string" && out[k].trim()).map(k=>F[KEYMAP[k]] ? F[KEYMAP[k]].label.toLowerCase().replace(/,.*$/,"") : k) : [];
     const issue = typeof out.photo_issue==="string" ? out.photo_issue.trim() : "";
     setAi({retry:true, bad:!got.length, msg: got.length ? "Filled in: "+got.join(", ")+"."+(unclear.length?" Not confident about: "+unclear.join(", ")+".":"")+(issue?" "+issue:"")+" Check each against the photos."
       : (issue || "Nothing new was found.")+" Retake the photo closer and square on, or type the details."});
   } catch(e) {
-    if (!cur || cur.key!==forKey) return;
+    if (!cur || cur.key!==forKey || gen!==readGen) return;
     const code = e && e.code;
+    if (hideCount!==hid0 && !(e && e.name==="AbortError")) {   // the connection was cut while the app was away: try again when it is back
+      readFinish(gen, false); if (!document.hidden) setTimeout(() => { if (readPending && cur && !activeRead) resumeRead(); }, 500); return; }
     if (e && e.name==="AbortError" && slow) { if (aiCtl===ctl) aiCtl = null; toast("Online OCR took too long. Reading on this phone instead."); return readDevice(); }
-    if (e && e.name==="AbortError") return setAi({msg:"Stopped. Type the details or read again.",retry:true});
+    if (e && e.name==="AbortError") { readFinish(gen, true); return setAi({msg:"Stopped. Type the details or read again.",retry:true}); }
     if (code==="busy" || code==="quota" || !code) {   // do not leave the user stuck: read it on the phone instead
       if (aiCtl===ctl) aiCtl = null;
       toast(code==="quota" ? "Online OCR has reached its limit for now. Reading on this phone instead." : !code ? "Online OCR could not be reached. Reading on this phone instead." : "Online OCR is busy right now. Reading on this phone instead.");
       return readDevice();
     }
+    readFinish(gen, true);
     setAi({bad:true,retry:true,msg: code==="key" ? "Your Online OCR key was not accepted. Check it in Setup." : code==="billing" ? "Your Online OCR account has no credit left. Add credit, or use the on-phone reader."
       : "Online OCR could not process the photos"+(e.message?": "+String(e.message).slice(0,140):".")+" Use the on-phone reader or type the details."});
-  } finally { clearInterval(tick); if (aiCtl===ctl) aiCtl = null; }
+  } finally { clearInterval(tick); if (aiCtl===ctl) aiCtl = null; readFinish(gen, false); }
 }
 
 /* ---------- sheets ---------- */
@@ -1964,7 +2000,7 @@ function openExport(){
           records = left; renderList(); toast(left.length ? left.length+" assets could not be deleted. Try again." : "List cleared."); }})));
   });
 }
-const APP_VERSION = "6 Dec 2026, build 33";
+const APP_VERSION = "6 Dec 2026, build 34";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
