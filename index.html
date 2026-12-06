@@ -18,13 +18,13 @@
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 :root{
-  --bg:#f1f4f6; --surface:#ffffff; --sunk:#e6ebef; --ink:#12222c; --muted:#5a6b76;
+  --fs:1; --bg:#f1f4f6; --surface:#ffffff; --sunk:#e6ebef; --ink:#12222c; --muted:#45555f;
   --line:#d3dbe1; --plate:#14303e; --plate-2:#1d4254; --plate-ink:#f3f7f9;
   --accent:#f09a00; --accent-ink:#201500; --accent-soft:#fff3db;
   --good:#1f7a4d; --good-soft:#dff3e8; --warn:#9a5600; --warn-soft:#ffecca; --bad:#b3261e; --bad-soft:#fde3e1;
   --ai:#0b6b8a; --ai-soft:#e0f2f8;
   --s1:#1f7a4d; --s2:#5b8f2a; --s3:#a67c00; --s4:#c05a12; --s5:#b3261e; --s0:#6b7a84;
-  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --display:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;   /* full-width letters read more easily than condensed ones */
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r:14px; --shadow:0 1px 2px rgba(18,34,44,.06),0 4px 14px rgba(18,34,44,.06);
 }
@@ -48,7 +48,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--body);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 calc(20px*var(--fs))/1.5 var(--body);-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .1s,transform .08s,background-color .15s,border-color .15s}
 button:active:not(:disabled){filter:brightness(.88);transform:scale(.97)}
@@ -63,19 +63,19 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.0
 /* top bar */
 .top{background:linear-gradient(180deg,var(--plate),var(--plate-2));color:var(--plate-ink);position:sticky;top:0;z-index:6}
 .top .row{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
-.top h1{font-size:24px;line-height:1.05;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top p{margin:1px 0 0;font-size:15px;opacity:.78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top h1{font-size:calc(27px*var(--fs));line-height:1.05;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top p{margin:1px 0 0;font-size:calc(18px*var(--fs));opacity:.78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logo{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 .iconb{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;display:grid;place-items:center;flex:none}
 .iconb svg{width:22px;height:22px}
-.textb{border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;border-radius:999px;padding:0 18px;min-height:40px;flex:none}
+.textb{border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;border-radius:999px;padding:0 18px;min-height:48px;flex:none}
 
 /* stepper */
 .stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding-bottom:10px}
 .stepb{border:0;background:transparent;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;opacity:.75;position:relative;min-height:44px;justify-content:center}
 .stepper.many .stepb .n{width:30px;height:30px}
-.stepname{grid-column:1/-1;text-align:center;font:600 17px var(--body);padding-top:4px}
-.stepb .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--body);background:rgba(255,255,255,.14)}
+.stepname{grid-column:1/-1;text-align:center;font:600 calc(20px*var(--fs)) var(--body);padding-top:4px}
+.stepb .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 calc(19px*var(--fs)) var(--body);background:rgba(255,255,255,.14)}
 .stepb::before{content:"";position:absolute;top:50%;right:calc(50% + 18px);width:calc(100% - 32px);height:2px;background:rgba(255,255,255,.18)}
 .stepb:first-child::before{display:none}
 .stepb.done .n{background:var(--good);color:#fff}
@@ -84,7 +84,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.0
 .stepb.on .n{background:var(--accent);color:var(--accent-ink)}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:600}
 .btn svg{width:20px;height:20px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.ghost{background:transparent}
@@ -96,77 +96,77 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.0
 /* home */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:16px}
 .stat{background:var(--surface);border-radius:var(--r);padding:12px 12px 10px;box-shadow:var(--shadow);border-top:3px solid var(--line)}
-.stat b{display:block;font:700 30px/1 var(--display);font-variant-numeric:tabular-nums}
-.stat span{font-size:15px;color:var(--muted)}
+.stat b{display:block;font:700 calc(33px*var(--fs))/1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:calc(18px*var(--fs));color:var(--muted)}
 .stat.good{border-top-color:var(--good)} .stat.good b{color:var(--good)}
 .stat.warn{border-top-color:var(--accent)} .stat.warn b{color:var(--warn)}
 .summary{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 4px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:15px;font-weight:600;background:var(--sunk);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:calc(18px*var(--fs));font-weight:600;background:var(--sunk);color:var(--muted)}
 .chip.good{background:var(--good-soft);color:var(--good)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
 .chip.bad{background:var(--bad-soft);color:var(--bad)}
 .chip.ai{background:var(--ai-soft);color:var(--ai)}
 .search{position:relative;margin-top:8px}
-.search input{width:100%;min-height:48px;padding:10px 12px 10px 42px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.search input{width:100%;min-height:54px;padding:10px 12px 10px 42px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
 .search svg{position:absolute;left:14px;top:14px;width:20px;height:20px;color:var(--muted)}
 .cards{display:flex;flex-direction:column;gap:10px;padding:12px 0 130px}
 .card{display:flex;gap:12px;align-items:stretch;background:var(--surface);border:0;border-radius:var(--r);padding:10px;text-align:left;width:100%;box-shadow:var(--shadow);border-left:4px solid var(--good)}
 .card.todo{border-left-color:var(--accent)}
-.card .thumb{width:76px;height:76px;border-radius:10px;background:var(--sunk);object-fit:cover;flex:none;display:grid;place-items:center;color:var(--muted);font-size:15px}
+.card .thumb{width:76px;height:76px;border-radius:10px;background:var(--sunk);object-fit:cover;flex:none;display:grid;place-items:center;color:var(--muted);font-size:calc(18px*var(--fs))}
 .card .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .card .name{font-weight:600;overflow-wrap:anywhere;line-height:1.25}
-.card .sub{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
-.card .num{font:600 18px var(--display);color:var(--muted);font-variant-numeric:tabular-nums;align-self:flex-start}
+.card .sub{font-size:calc(18px*var(--fs));color:var(--muted);overflow-wrap:anywhere}
+.card .num{font:600 calc(20px*var(--fs)) var(--display);color:var(--muted);font-variant-numeric:tabular-nums;align-self:flex-start}
 .empty{background:var(--surface);border-radius:18px;padding:22px 18px;margin-top:4px;box-shadow:var(--shadow);text-align:center}
 .empty .art{width:84px;height:84px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 12px}
 .empty .art svg{width:42px;height:42px}
-.empty h2{font-size:26px;margin-bottom:4px}
+.empty h2{font-size:calc(29px*var(--fs));margin-bottom:4px}
 .empty>p{margin:0 0 14px;color:var(--muted)}
 .empty ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;text-align:left;counter-reset:st}
-.empty li{display:flex;gap:12px;align-items:flex-start;counter-increment:st;font-size:16px}
-.empty li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--plate);color:var(--plate-ink);display:grid;place-items:center;font:600 16px var(--body);flex:none}
+.empty li{display:flex;gap:12px;align-items:flex-start;counter-increment:st;font-size:calc(19px*var(--fs))}
+.empty li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--plate);color:var(--plate-ink);display:grid;place-items:center;font:600 calc(19px*var(--fs)) var(--body);flex:none}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 0 14px;z-index:5;background:linear-gradient(180deg,transparent,var(--bg) 34%)}
 .bar .wrap{display:flex;gap:10px}
 .bar .btn{flex:1;box-shadow:var(--shadow)}
-.bar .btn.primary{flex:1.6;min-height:56px;font-size:19px}
-.note{font-size:15px;color:var(--muted)}
-.banner{border-radius:var(--r);padding:10px 12px;margin-top:12px;font-size:16px;background:var(--warn-soft);color:var(--warn)}
+.bar .btn.primary{flex:1.6;min-height:56px;font-size:calc(22px*var(--fs))}
+.note{font-size:calc(18px*var(--fs));color:var(--muted)}
+.banner{border-radius:var(--r);padding:10px 12px;margin-top:12px;font-size:calc(19px*var(--fs));background:var(--warn-soft);color:var(--warn)}
 .banner.bad{background:var(--bad-soft);color:var(--bad)}
 
 /* capture */
 .editpad{padding-bottom:130px}
 .panel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
-.panel>h2{font-size:24px;font-weight:700;line-height:1.1;scroll-margin-top:140px}
+.panel>h2{font-size:calc(27px*var(--fs));font-weight:700;line-height:1.1;scroll-margin-top:140px}
 .panel>.note{margin:4px 0 14px}
 .shoot{border:2px dashed var(--line);border-radius:var(--r);padding:22px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0}
 .shoot .art{width:72px;height:72px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
 .shoot .art svg{width:36px;height:36px}
-.shoot b{font:700 22px var(--display)}
-.shoot span{font-size:16px;color:var(--muted);max-width:34ch}
+.shoot b{font:700 calc(25px*var(--fs)) var(--display)}
+.shoot span{font-size:calc(19px*var(--fs));color:var(--muted);max-width:34ch}
 .photos{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
 .photo{position:relative;flex:none}
 .photo img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;background:var(--sunk)}
-.photo button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1}
+.photo button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:calc(20px*var(--fs));line-height:1}
 .strip{display:flex;gap:8px;align-items:center;overflow-x:auto;margin-top:14px}
 .strip img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;flex:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row2 .btn{padding:10px 8px;gap:6px;white-space:nowrap;font-size:16px}
-.aistatus{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-radius:var(--r);padding:12px;background:var(--ai-soft);color:var(--ai);font-size:16px;margin-top:14px}
+.row2 .btn{padding:10px 8px;gap:6px;white-space:nowrap;font-size:calc(19px*var(--fs))}
+.aistatus{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-radius:var(--r);padding:12px;background:var(--ai-soft);color:var(--ai);font-size:calc(19px*var(--fs));margin-top:14px}
 .aistatus.bad{background:var(--bad-soft);color:var(--bad)}
 .aistatus .grow{flex:1;min-width:60%}
-.aistatus button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:6px 12px;min-height:38px;font-weight:600}
+.aistatus button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:8px 14px;min-height:48px;font-weight:600}
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.spin{animation:none}}
 section.grp{background:var(--surface);border-radius:var(--r);margin-top:12px;box-shadow:var(--shadow)}
-section.grp>details>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;font:600 20px var(--display);cursor:pointer}
+section.grp>details>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;font:600 calc(23px*var(--fs)) var(--display);cursor:pointer}
 section.grp>details>summary::-webkit-details-marker{display:none}
-section.grp>details>summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--muted)}
+section.grp>details>summary::after{content:"+";margin-left:auto;font-size:calc(25px*var(--fs));color:var(--muted)}
 section.grp>details[open]>summary::after{content:"–"}
-section.grp .count{font:500 15px var(--body);color:var(--muted)}
+section.grp .count{font:500 calc(18px*var(--fs)) var(--body);color:var(--muted)}
 .fields{display:flex;flex-direction:column;gap:14px}
 section.grp .fields{padding:0 16px 16px}
-.f label,.f .lab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.f label,.f .lab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:calc(18px*var(--fs));font-weight:600;color:var(--muted);margin-bottom:5px}
 .f .req{color:var(--bad);font-weight:500}
 .f input,.f select,.f textarea,.pick{width:100%;min-height:50px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
 .f input:focus,.f textarea:focus{border-color:var(--accent);outline:none;background:var(--surface)}
@@ -180,23 +180,23 @@ section.grp .fields{padding:0 16px 16px}
 .pick .go{color:var(--muted);flex:none;display:grid}
 .pick .go svg{width:20px;height:20px}
 .sugg{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.sugg button{text-align:left;border:1px solid var(--ai);background:var(--ai-soft);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:44px;overflow-wrap:anywhere}
-.sugg .cap{font-size:15px;font-weight:600;color:var(--ai)}
+.sugg button{text-align:left;border:1px solid var(--ai);background:var(--ai-soft);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:52px;overflow-wrap:anywhere}
+.sugg .cap{font-size:calc(18px*var(--fs));font-weight:600;color:var(--ai)}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.optb{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;text-align:left}
+.optb{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;text-align:left}
 .optb[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
-.optb .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--body);color:#fff;flex:none}
+.optb .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 calc(18px*var(--fs)) var(--body);color:#fff;flex:none}
 .optb svg{width:22px;height:22px;color:var(--muted)}
 .optb[aria-pressed="true"] svg{color:var(--warn)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:15px;font-weight:600;text-align:center;min-height:96px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:calc(18px*var(--fs));font-weight:600;text-align:center;min-height:96px}
 .tile svg{width:30px;height:30px;color:var(--accent)}
 .tile small{font-weight:400;color:var(--muted)}
-.linkb{border:0;background:transparent;color:var(--ai);font-weight:600;padding:8px 0;min-height:40px;text-decoration:underline;text-align:left}
+.linkb{border:0;background:transparent;color:var(--ai);font-weight:600;padding:10px 0;min-height:48px;text-decoration:underline;text-align:left}
 .reader{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
-.reader .lab{font-size:15px;font-weight:600;color:var(--muted);width:100%}
+.reader .lab{font-size:calc(18px*var(--fs));font-weight:600;color:var(--muted);width:100%}
 .reader .optb{flex:1;justify-content:center}
-.rawtext{margin-top:8px;font-size:15px}
+.rawtext{margin-top:8px;font-size:calc(18px*var(--fs))}
 .rawtext pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border-radius:10px;padding:10px;margin:6px 0 0;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;user-select:text;-webkit-user-select:text}
 .zoom{overflow:auto;max-height:70vh;border-radius:10px;background:var(--sunk)}
 .zoom img{display:block;width:100%}
@@ -208,23 +208,23 @@ section.grp .fields{padding:0 16px 16px}
 @keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(24px);opacity:.6}}
 @media (prefers-reduced-motion: reduce){.scrim,.sheet{animation:none}}
 .sheet header{display:flex;align-items:center;gap:10px;padding:16px 16px 8px}
-.sheet header h2{font-size:24px;font-weight:700;flex:1}
-.sheet .x{border:0;background:var(--sunk);width:40px;height:40px;border-radius:50%;font-size:20px}
+.sheet header h2{font-size:calc(27px*var(--fs));font-weight:700;flex:1}
+.sheet .x{border:0;background:var(--sunk);width:40px;height:40px;border-radius:50%;font-size:calc(23px*var(--fs))}
 .sheet .body{padding:4px 16px 20px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .sheet input[type=search]{width:100%;min-height:50px;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg)}
 .results{display:flex;flex-direction:column}
-.results button{text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:13px 2px;min-height:48px;overflow-wrap:anywhere}
-.results button small{display:block;color:var(--muted);font-size:15px}
+.results button{text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:15px 4px;min-height:56px;overflow-wrap:anywhere}
+.results button small{display:block;color:var(--muted);font-size:calc(18px*var(--fs))}
 .results .free{color:var(--ai);font-weight:600}
 .opt{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
-.opt h3{font-size:20px;font-weight:700}
-.opt p{margin:0;font-size:16px;color:var(--muted)}
+.opt h3{font-size:calc(23px*var(--fs));font-weight:700}
+.opt p{margin:0;font-size:calc(19px*var(--fs));color:var(--muted)}
 .tree{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--sunk);border-radius:10px;padding:10px;overflow-x:auto;white-space:pre;margin:0}
-.steps{margin:0;padding-left:20px;font-size:16px;display:flex;flex-direction:column;gap:6px}
+.steps{margin:0;padding-left:20px;font-size:calc(19px*var(--fs));display:flex;flex-direction:column;gap:6px}
 .done-art{width:72px;height:72px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;margin:4px auto 0}
 .done-art svg{width:38px;height:38px}
 .lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding-top:24px;padding-bottom:24px}
-.lock h1{font-size:34px;font-weight:700}
+.lock h1{font-size:calc(37px*var(--fs));font-weight:700}
 .lock p{margin:0;color:var(--muted);max-width:34ch}
 .lock input{width:100%;max-width:420px;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);text-align:center}
 .lock .btn{max-width:420px}
@@ -232,44 +232,49 @@ section.grp .fields{padding:0 16px 16px}
 #bio-err{color:var(--bad);min-height:1.4em}
 .lock #lock-err{color:var(--bad);min-height:1.4em}
 .subbox{margin-top:16px;border-radius:12px;background:var(--sunk);padding:14px;display:flex;flex-direction:column;gap:14px}
-.subbox h3{font-size:19px;font-weight:700;margin:0}
+.subbox h3{font-size:calc(22px*var(--fs));font-weight:700;margin:0}
 .subbox>.note{margin:-10px 0 0}
-.mnc{background:var(--sunk);color:var(--muted);font-weight:600;font-size:15px;padding:1px 7px;border-radius:999px}
+.mnc{background:var(--sunk);color:var(--muted);font-weight:600;font-size:calc(18px*var(--fs));padding:1px 7px;border-radius:999px}
 .inrow{display:flex;gap:8px}
 .inrow input{flex:1;min-width:0}
 .inrow .btn{min-height:50px;padding:0 14px;flex:none}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.quick button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;min-height:36px;font-weight:600;font-size:16px}
+.quick button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:48px;font-weight:600;font-size:calc(19px*var(--fs))}
 .quick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.fnote{font-size:15px;margin-top:6px;font-weight:600}
+.fnote{font-size:calc(18px*var(--fs));margin-top:6px;font-weight:600}
 .fnote.ok{color:var(--good)} .fnote.bad{color:var(--warn)}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
 .shot{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1.5px dashed var(--line);background:var(--bg);min-height:104px}
 .shot svg{width:28px;height:28px;color:var(--accent)}
-.shot b{font:700 18px var(--display);line-height:1.1}
-.shot span{font-size:15px;color:var(--muted);line-height:1.3}
+.shot b{font:700 calc(20px*var(--fs)) var(--display);line-height:1.1}
+.shot span{font-size:calc(18px*var(--fs));color:var(--muted);line-height:1.3}
 .shot.main{border-color:var(--accent);background:var(--accent-soft)}
 .shot.has{border-style:solid;border-color:var(--good)}
-.shot .tick{position:absolute;top:10px;right:10px;min-width:26px;height:26px;border-radius:999px;background:var(--good);color:#fff;display:grid;place-items:center;font:600 15px var(--body);padding:0 7px}
-.photo .tag{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:15px;font-weight:600;padding:2px 7px;border-radius:999px}
+.shot .tick{position:absolute;top:10px;right:10px;min-width:26px;height:26px;border-radius:999px;background:var(--good);color:#fff;display:grid;place-items:center;font:600 calc(18px*var(--fs)) var(--body);padding:0 7px}
+.photo .tag{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:calc(18px*var(--fs));font-weight:600;padding:2px 7px;border-radius:999px}
 .scan{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .scan video{width:100%;height:100%;object-fit:cover;display:block}
 .scan .aim{position:absolute;left:10%;right:10%;top:34%;bottom:34%;border:3px solid var(--accent);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .card.pressing{transform:scale(.98);filter:brightness(.93)}
 .selbar{position:sticky;top:76px;z-index:4;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--accent-soft);border:2px solid var(--accent);border-radius:var(--r);padding:8px 12px;margin-top:12px}
-.selbar b{font:700 20px var(--display)}
-.selbar .btn{min-height:44px}
+.selbar b{font:700 calc(23px*var(--fs)) var(--display)}
+.selbar .btn{min-height:52px}
 .card{position:relative}
 .card.picked{background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent)}
-.tickbox{position:absolute;top:8px;left:8px;z-index:1;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font:700 18px var(--body);color:#fff}
+.tickbox{position:absolute;top:8px;left:8px;z-index:1;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font:700 calc(20px*var(--fs)) var(--body);color:#fff}
 .card.picked .tickbox{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .bar .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-.tip{font-size:15px;color:var(--muted);text-align:center;margin:2px 0 0}
+.tip{font-size:calc(18px*var(--fs));color:var(--muted);text-align:center;margin:2px 0 0}
 .warnbox{border-radius:var(--r);padding:14px;background:var(--warn-soft);color:var(--warn);display:flex;flex-direction:column;gap:6px}
-.warnbox b{font:700 19px var(--display)}
-.warnbox p{margin:0;font-size:16px;color:inherit}
-.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--plate);color:var(--plate-ink);padding:10px 16px;border-radius:999px;font-size:16px;z-index:40;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+.warnbox b{font:700 calc(22px*var(--fs)) var(--display)}
+.warnbox p{margin:0;font-size:calc(19px*var(--fs));color:inherit}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--plate);color:var(--plate-ink);padding:10px 16px;border-radius:999px;font-size:calc(19px*var(--fs));z-index:40;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+@keyframes nudge{0%,100%{transform:none}30%{transform:scale(1.06)}60%{transform:scale(.98)}}
+.btn.nudge{animation:nudge .6s ease-out 2;box-shadow:0 0 0 4px var(--accent-soft)}
+@media (prefers-reduced-motion: reduce){.btn.nudge{animation:none}}
+html[data-text="larger"]{--fs:1.15}
+html[data-text="largest"]{--fs:1.3}
 </style>
 </head>
 <body>
@@ -277,7 +282,7 @@ section.grp .fields{padding:0 16px 16px}
 <div id="view-lock" hidden>
   <div class="wrap lock">
     <img src="icon-192.png" alt="" class="logo" style="width:72px;height:72px;border-radius:18px">
-    <h1>Asset Capture</h1>
+    <h1 class="appname">Asset Capture</h1>
     <p id="lock-msg">This app opens by invitation. Open the link you were sent, or type the access code here.</p>
     <input type="text" id="lock-code" placeholder="Access code or invitation link" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Access code or invitation link">
     <button type="button" class="btn primary block" id="btn-unlock">Unlock</button>
@@ -294,7 +299,7 @@ section.grp .fields{padding:0 16px 16px}
 <div id="view-bio" hidden>
   <div class="wrap lock">
     <span class="bioicon"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 4.5A9 9 0 0 1 21 12"/><path d="M3.5 9A9 9 0 0 1 5 6.5"/><path d="M3 13a9 9 0 0 0 1 3.5"/><path d="M8 19.5a12 12 0 0 1-2-7.5 6 6 0 0 1 12 0v1"/><path d="M12 12v1.5a8 8 0 0 0 2.5 6"/><path d="M9 12a3 3 0 0 1 6 0v1.5a10 10 0 0 0 1 4.5"/><path d="M18 16.5a13 13 0 0 1-.5 3"/></svg></span>
-    <h1>Asset Capture</h1>
+    <h1 class="appname">Asset Capture</h1>
     <p>Locked. Use your fingerprint or face to open it.</p>
     <button type="button" class="btn primary block" id="btn-bio">Unlock with fingerprint</button>
     <button type="button" class="linkb" id="btn-bio-code">Use the access code instead</button>
@@ -305,7 +310,7 @@ section.grp .fields{padding:0 16px 16px}
 <div id="view-list" hidden>
   <header class="top"><div class="wrap row">
     <img src="icon-192.png" alt="" class="logo">
-    <div class="grow"><h1>Asset Capture</h1><p>For the AFMO data load</p></div>
+    <div class="grow"><h1 class="appname">Asset Capture</h1><p id="appsub">For the AFMO data load</p></div>
     <button type="button" class="iconb" id="btn-help" aria-label="Setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
   </div></header>
   <main class="wrap">
@@ -366,12 +371,12 @@ section.grp .fields{padding:0 16px 16px}
 "use strict";
 /* ---------- asset categories: each one comes from an AFMO data load template held in the built-in lists ---------- */
 // AFM field name -> short key used in saved assets (anything not listed keeps its AFM field name)
-const KEYS = {triIdTX:"id",triNameTX:"name",triSerialNumTX:"serial",triBarCodeEntryTX:"barcode",triPrimaryOrganizationTX:"org",cstOperatorTX:"operator",triPrimaryLocationTX:"location",cstEquipmentPositionTX:"position",cstFixedORMobileLI:"fixed",triSpecNameTX:"spec",triBuildingSystemCL:"cls",cstAssetOwnershipStatusCL:"ownStatus",cstAssetOwnershipTypeCL:"ownType",triActiveStartDA:"inService",cstManufactureDateDA:"mfgDate",cstWarrantyStartDateDA:"warrStart",cstWarrantyExpiresDA:"warrEnd",triPONumTX:"po",triPurchaseCostNU:"cost",cstSupplierTX:"supplier",triLifeExpectancyDU:"life",cstAssetCriticalityLI:"criticality",cstOperatingEnvironmentLI:"env",cstAssetUtilisationLI:"util",triConditionLI:"condition",cstConditionDA:"assessDate",cstConditionAssessmentCommentsTX:"comments",triCurrentReplacementValueNU:"replValue",cstMaintenanceTypeLI:"maintType",triMaintenancePriorityCL:"maintPriority",cstMaintenanceStrategyLI:"maintStrategy",cstServiceAgentTX:"agent",cstDCParentRecordIdTX:"parent"};
-const SKIP = new Set(["cstDCRecordIdTX"]);
-const HINT = {id:"The number on the hospital asset tag",parent:"The asset ID of the asset this one belongs to or is fed from. Leave blank if there is none.",life:"Type it any way, e.g. 10 years, 15 yrs, 6 months, one year",position:"e.g. plant room north wall, roof above theatre 2",name:"Built from the asset type, service area, asset label and capacity. The brand is not part of the name."};
-const SCALE = {criticality:[1,3,4,5],env:[1,3,5],util:[0,0,0],condition:[1,2,3,4,5]};
-const LABELS = {id:"Asset ID (asset tag)",parent:"Parent asset ID",warrStart:"Warranty start date",warrEnd:"Warranty expiry date",life:"Life expectancy",cstDCAssessedByTX:"Assessed by",fixed:"Fixed or mobile?",barcode:"Bar code",spec:"Specification name",operator:"Operator (cost code)",serial:"Serial number",location:"Primary location"};
-const CAPTURE = {   // captured for every category; kept in the capture log sheet, not in the data load columns
+let KEYS = {triIdTX:"id",triNameTX:"name",triSerialNumTX:"serial",triBarCodeEntryTX:"barcode",triPrimaryOrganizationTX:"org",cstOperatorTX:"operator",triPrimaryLocationTX:"location",cstEquipmentPositionTX:"position",cstFixedORMobileLI:"fixed",triSpecNameTX:"spec",triBuildingSystemCL:"cls",cstAssetOwnershipStatusCL:"ownStatus",cstAssetOwnershipTypeCL:"ownType",triActiveStartDA:"inService",cstManufactureDateDA:"mfgDate",cstWarrantyStartDateDA:"warrStart",cstWarrantyExpiresDA:"warrEnd",triPONumTX:"po",triPurchaseCostNU:"cost",cstSupplierTX:"supplier",triLifeExpectancyDU:"life",cstAssetCriticalityLI:"criticality",cstOperatingEnvironmentLI:"env",cstAssetUtilisationLI:"util",triConditionLI:"condition",cstConditionDA:"assessDate",cstConditionAssessmentCommentsTX:"comments",triCurrentReplacementValueNU:"replValue",cstMaintenanceTypeLI:"maintType",triMaintenancePriorityCL:"maintPriority",cstMaintenanceStrategyLI:"maintStrategy",cstServiceAgentTX:"agent",cstDCParentRecordIdTX:"parent"};
+let SKIP = new Set(["cstDCRecordIdTX"]);
+let HINT = {id:"The number on the hospital asset tag",parent:"The asset ID of the asset this one belongs to or is fed from. Leave blank if there is none.",life:"Type it any way, e.g. 10 years, 15 yrs, 6 months, one year",position:"e.g. plant room north wall, roof above theatre 2",name:"Built from the asset type, service area, asset label and capacity. The brand is not part of the name."};
+let SCALE = {criticality:[1,3,4,5],env:[1,3,5],util:[0,0,0],condition:[1,2,3,4,5]};
+let LABELS = {id:"Asset ID (asset tag)",parent:"Parent asset ID",warrStart:"Warranty start date",warrEnd:"Warranty expiry date",life:"Life expectancy",cstDCAssessedByTX:"Assessed by",fixed:"Fixed or mobile?",barcode:"Bar code",spec:"Specification name",operator:"Operator (cost code)",serial:"Serial number",location:"Primary location"};
+let CAPTURE = {   // captured for every category; kept in the capture log sheet, not in the data load columns
   atype:{label:"Asset type",type:"pick",src:"types"},
   area:{label:"Service area",type:"text",hint:"Ward, department or block, e.g. ICU, West Block"},
   label:{label:"Asset label",type:"text",hint:"The local label on the asset, e.g. FCU2, Chiller 1, DB20"},
@@ -380,6 +385,55 @@ const CAPTURE = {   // captured for every category; kept in the capture log shee
   modelName:{label:"Model name",type:"text",hint:"The product name, if the plate gives one"},
   model:{label:"Model number",type:"text"},
 };
+let STEP_LAYOUT = [
+  {id:"photo",t:"Photo"},
+  {id:"plate",t:"Details",h:"Check the details",sub:"Compare each value with the photos. Tap a photo to zoom in.",f:["make","modelName","model","serial","mfgDate"],
+    box:{t:"Specification",note:"Matched from the make and model number. Pick another if it is not right.",f:["spec","cls"],groups:["Spec Information"]}},
+  {id:"asset",t:"Asset",h:"What is it, and where?",sub:"The name is built for you from the asset type, service area, label and capacity.",f:["id","barcode","parent","atype","area","label","cap","name","location","position","fixed"]},
+  {id:"cond",t:"Condition",h:"What condition is it in?",sub:"Tap one in each row.",f:["condition","criticality","env","util","assessDate","cstDCAssessedByTX","comments"],tabs:["Assessment"]},
+  {id:"maint",t:"Maintenance",h:"Maintenance",sub:"How it is maintained and who services it.",f:["maintType","maintPriority","maintStrategy","agent"],groups:["Maintenance Details"]},
+  {id:"own",t:"Ownership",h:"Ownership",sub:"Who owns and runs it. Optional.",f:["org","operator","ownStatus","ownType","triCurrencyUO","cstICTPurposeTX"],groups:["Details","Units"]},
+  {id:"buy",t:"Purchase",h:"Purchase",sub:"Optional. Fill in what you know.",f:["po","triPODA","cost","supplier","cstICTInvoiceNumberTX"],groups:["Purchase Details"]},
+  {id:"dates",t:"Dates",h:"Dates and life",sub:"Optional. Fill in what you know.",f:["inService","warrStart","warrEnd","life"],groups:["Asset Status","Life Cycle"]},
+  {id:"more",t:"Other",h:"Other details",sub:"Optional. Fill in what you know.",rest:true}];
+// Choices that depend on another choice. The parent narrows the child's options, and picking a child fills its parent.
+let DEPENDS = {ownType:{parent:"ownStatus", map:{"Owned":["Purchased","Donated","Government Grant"], "Not Owned":["Leased","Rented","Borrowed","Consumables Lease"]}}};
+// Values that usually follow from the asset type: [discipline group, regex on the type name, {key: value}]. Only empty fields are filled.
+let TYPE_FILLS = [
+  ["Fire", /./, {maintType:"Statutory"}],
+  ["Lifts", /lift|escalator|walkway|hoist|maintenance unit/i, {maintType:"Statutory"}],
+  ["Mechanical", /cooling tower|evaporative condenser|boiler|pressure vessel|warm water/i, {maintType:"Statutory"}],
+  ["Hydraulics", /backflow|thermostatic|warm water|tmv/i, {maintType:"Statutory"}],
+  ["Electrical", /emergency light|exit sign|evacuation/i, {maintType:"Statutory"}]];
+let LOCAL_TAG = ["position","parent","warrStart","warrEnd"];   // fields marked as local additions (not checked by the target system)
+let PICKERS = {};   // list name -> {title, strip, ph, hint, free}: overrides how a list's search sheet is worded
+let TEXT = {
+  appName:"Asset Capture", subtitle:"For the AFMO data load", target:"AFM", recordCol:"CSTDCRECORDIDTX",
+  emptySteps:["Tap Add asset and take photos of the asset: the nameplate, the asset tag and any labels.","Check the make, model and serial that were read, then tap the asset type and room."],
+  emptyExport:"Tap Export to save the Excel, with or without photos, on this phone. Copy it to your PC and paste the rows into the AFMO upload sheet.",
+  exportNote:"Export saves a working copy on this phone. On your PC, copy its rows into the Asset Data Upload sheet (the AFMO .xlsm template), then validate there.",
+  exportSteps:["Open it, copy the rows under the header on the data sheet, and paste them into row 2 of the same sheet in the AFMO template.","In the template press Ctrl-Shift-V to validate."],
+  setupSteps:["Open it, copy the rows under the header on the data sheet, and paste them into row 2 of the matching Data sheet in that category's AFMO .xlsm template.","Press Ctrl-Shift-V in the template to validate, then continue the data load as usual."],
+  readme:["1. Open the AFMO {title} data load template (.xlsm) on your PC.","2. In this file, open the sheet “{sheet}” and copy every row under the header row.","3. In the template, paste them into row 2 of the sheet “{sheet}”.","4. In the template, press Ctrl-Shift-V to validate, then continue the data load as usual."]};
+/* Per-project settings travel inside the encrypted lists pack (pack.config), so one copy of this file serves any project. */
+function applyConfig(c){
+  if (!c) return;
+  const merge = (a,b) => Object.assign({}, a, b||{});
+  if (c.keys) KEYS = c.keys; if (c.skip) SKIP = new Set(c.skip);
+  HINT = merge(HINT, c.hints); LABELS = merge(LABELS, c.labels); SCALE = merge(SCALE, c.scale); TEXT = merge(TEXT, c.text); PICKERS = merge(PICKERS, c.pickers);
+  if (c.capture) CAPTURE = c.capture;
+  if (c.steps) STEP_LAYOUT = c.steps;
+  if (c.localTag) LOCAL_TAG = c.localTag;
+  if (c.assetIdPrefixes) { ASSET_PREFIXES = c.assetIdPrefixes; RE_ASSETID = ASSET_PREFIXES.length ? new RegExp("\\b("+ASSET_PREFIXES.join("|")+")[\\s.\\-_\\/]{0,2}([A-Z0-9][A-Z0-9.\\-_\\/]{2,})") : /(?!)/; }
+  if ("defaultOrg" in c) DEFAULT_ORG = c.defaultOrg || "";
+  if (c.sticky) STICKY = c.sticky; if (c.nameParts) NAMEPARTS = c.nameParts;
+  if (c.depends) DEPENDS = c.depends;
+  if (c.typeFills) TYPE_FILLS = c.typeFills.map(([g,re,v]) => [g, new RegExp(re,"i"), v]);
+  if (c.classRules) CLASS_RULES = c.classRules.map(([g,re,v]) => [g, new RegExp(re,"i"), v]);
+  document.title = TEXT.appName; document.querySelectorAll("h1.appname").forEach(h => h.textContent = TEXT.appName);
+  const sub = document.getElementById("appsub"); if (sub) sub.textContent = TEXT.subtitle;
+  for (const k in defCache) delete defCache[k];
+}
 let PACK = null, F = {}, STEPS = [], TPL = null;
 const defCache = {};
 function defsFor(id){
@@ -389,7 +443,7 @@ function defsFor(id){
   for (const f of tpl.fields) {
     if (SKIP.has(f.name) || !f.col) continue;
     const key = KEYS[f.name] || f.name, size = parseInt(f.size,10) || undefined;
-    const d = {label:LABELS[key] || (f.label && f.label!=="NA" ? f.label : f.name), col:f.col, req:!!f.req, max:size, hint:HINT[key], group:(f.section && f.section!=="NA") ? f.section : "Other", tab:f.tab};
+    const d = {label:(f.keepLabel && f.label) || LABELS[key] || (f.label && f.label!=="NA" ? f.label : f.name), col:f.col, req:!!f.req, max:size, hint:f.hint || HINT[key], group:(f.section && f.section!=="NA") ? f.section : "Other", tab:f.tab};
     if (f.opts && f.opts.length && f.opts.length<=9) { d.type = "select"; d.opts = f.opts; if (SCALE[key]) d.scale = SCALE[key]; if (key==="fixed") d.icons = ["fixed","mobile"]; }
     else if (f.opts && f.opts.length) { d.type = "pick"; d.src = "opt:"+tpl.id+":"+f.name; }
     else if (f.locator && (PACK.lists[f.locator]||[]).length) { d.type = "pick"; d.src = f.locator; }
@@ -397,32 +451,37 @@ function defsFor(id){
     else if (f.type==="Duration") d.type = "duration";
     else if (f.type==="Number") d.type = "number";
     else d.type = (size>=1000 && !f.locator) ? "textarea" : "text";
-    if (["position","parent","warrStart","warrEnd"].includes(key)) d.mnc = true;
+    if (LOCAL_TAG.includes(key)) d.mnc = true;
     Fm[key] = d; order.push(key);
   }
-  const used = new Set(), take = ks => { const r = [...new Set(ks)].filter(k => Fm[k] && !used.has(k)); r.forEach(k=>used.add(k)); return r; };
-  const plate = take(["make","modelName","model","serial","mfgDate"]);
-  const spec = take(["spec","cls"].concat(order.filter(k=>Fm[k].group==="Spec Information")));
-  const asset = take(["id","barcode","parent","atype","area","label","cap","name","location","position","fixed"]);
-  used.add("life");   // life expectancy goes with the dates
-  const cond = take(["condition","criticality","env","util","assessDate","comments"].concat(order.filter(k=>Fm[k].tab==="Assessment")));
-  used.delete("life");
-  const maint = take(["maintType","maintPriority","maintStrategy","agent"].concat(order.filter(k=>Fm[k].group==="Maintenance Details")));
-  const own = take(["org","operator","ownStatus","ownType","triCurrencyUO","cstICTPurposeTX"].concat(order.filter(k=>["Details","Units"].includes(Fm[k].group))));
-  const buy = take(["po","triPODA","cost","supplier","cstICTInvoiceNumberTX"].concat(order.filter(k=>Fm[k].group==="Purchase Details")));
-  const dates = take(["inService","warrStart","warrEnd","life","replValue"].concat(order.filter(k=>["Asset Status","Life Cycle"].includes(Fm[k].group))));
-  const groups = [];
-  for (const k of order) if (!used.has(k)) { const t = Fm[k].group==="Other" ? "Other details" : Fm[k].group; let g = groups.find(g=>g.t===t); if (!g) groups.push(g = {t,f:[]}); g.f.push(k); }
-  const steps = [{id:"photo",t:"Photo"},
-    {id:"plate",t:"Details",h:"Check the details",sub:"Compare each value with the photos. Tap a photo to zoom in.",f:plate,box:{t:"Specification",note:"Matched from the make and model number. Pick another if it is not right.",f:spec}},
-    {id:"asset",t:"Asset",h:"What is it, and where?",sub:"The name is built for you from the asset type, service area, label and capacity.",f:asset},
-    {id:"cond",t:"Condition",h:"What condition is it in?",sub:"Tap one in each row.",f:cond},
-    {id:"maint",t:"Maintenance",h:"Maintenance",sub:"How it is maintained and who services it.",f:maint},
-    {id:"own",t:"Ownership",h:"Ownership",sub:"Who owns and runs it. Optional.",f:own},
-    {id:"buy",t:"Purchase",h:"Purchase",sub:"Optional. Fill in what you know.",f:buy},
-    {id:"dates",t:"Dates",h:"Dates and life",sub:"Optional. Fill in what you know.",f:dates},
-    {id:"more",t:"Other",h:"Other details",sub:"Optional. Fill in what you know.",groups}].filter(st => st.id==="photo" || (st.f ? st.f.length : st.groups.length));
-  return defCache[tpl.id] = {tpl, F:Fm, steps, req:Object.keys(Fm).filter(k=>Fm[k].req)};
+  for (const [ck, dep] of Object.entries(DEPENDS)) {
+    const C = Fm[ck], P = Fm[dep.parent]; if (!C || !P || !C.opts || !P.opts) continue;
+    const pOpts = Object.keys(dep.map).filter(o => P.opts.includes(o)); if (!pOpts.length) continue;
+    Fm[dep.parent] = Object.assign({}, P, {opts:pOpts, type:"select"});
+    Fm[ck] = Object.assign({}, C, {opts:[].concat(...pOpts.map(o => dep.map[o])).filter(o => C.opts.includes(o)), type:"select", dep});
+  }
+  // Steps come from STEP_LAYOUT. Keys named in a step's f list are placed first (anywhere), then each step takes the
+  // remaining fields whose section (groups) or tab (tabs) it names, in step order. "rest" collects whatever is left.
+  const used = new Set(), want = st => [].concat(st.f||[], st.box ? st.box.f||[] : []);
+  STEP_LAYOUT.forEach(st => want(st).forEach(k => { if (Fm[k]) used.add(k); }));
+  const fill = (spec) => { const r = [...new Set(spec.f||[])].filter(k => Fm[k]);
+    for (const k of order) if (!used.has(k) && ((spec.groups||[]).includes(Fm[k].group) || (spec.tabs||[]).includes(Fm[k].tab))) { used.add(k); r.push(k); }
+    return r; };
+  const steps = [];
+  for (const st of STEP_LAYOUT) {
+    if (st.rest) continue;
+    if (st.id==="photo") { steps.push(Object.assign({}, st)); continue; }
+    const o = Object.assign({}, st, {f:fill(st)}); delete o.groups; delete o.tabs;
+    if (st.box) { o.box = Object.assign({}, st.box, {f:fill(st.box)}); delete o.box.groups; delete o.box.tabs; if (!o.box.f.length) delete o.box; }
+    steps.push(o);
+  }
+  const restSt = STEP_LAYOUT.find(st => st.rest);
+  if (restSt) { const groups = [];
+    for (const k of order) if (!used.has(k)) { const t = Fm[k].group==="Other" ? "Other details" : Fm[k].group; let g = groups.find(g=>g.t===t); if (!g) groups.push(g = {t,f:[]}); g.f.push(k); }
+    steps.push({id:restSt.id, t:restSt.t, h:restSt.h, sub:restSt.sub, groups}); }
+  const shown = steps.filter(st => st.id==="photo" || (st.f ? st.f.length || st.box : st.groups.length));
+  if (!shown.some(st=>st.id==="photo")) shown.unshift({id:"photo",t:"Photo"});
+  return defCache[tpl.id] = {tpl, F:Fm, steps:shown, req:Object.keys(Fm).filter(k=>Fm[k].req)};
 }
 /* Durations: typed any way ("10 years", "ten yrs", "6 months", "1.5 years"), saved for AFM as 10y0M0w0d0h0m0s */
 const NUMW = {zero:0,a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,half:0.5};
@@ -451,8 +510,8 @@ function parseDuration(text){
 }
 const fmtDuration = d => d.y+"y"+d.M+"M"+d.w+"w"+d.d+"d"+d.h+"h"+d.m+"m"+d.s+"s";
 const sayDuration = d => [["y","year"],["M","month"],["w","week"],["d","day"],["h","hour"],["m","minute"],["s","second"]].filter(([k])=>d[k]).map(([k,w])=>d[k]+" "+w+(d[k]===1?"":"s")).join(" ") || "0";
-const ASSET_PREFIXES = ["PMBH","HMN","COF","CCN","KEM","CN","CO","PM","DO"];   // hospitals of the Mid North Coast
-const RE_ASSETID = /\b(PMBH|HMN|COF|CCN|KEM|CN|CO|PM|DO)[\s.\-_\/]{0,2}([A-Z0-9][A-Z0-9.\-_\/]{2,})/;
+let ASSET_PREFIXES = ["PMBH","HMN","COF","CCN","KEM","CN","CO","PM","DO"];   // hospitals of the Mid North Coast
+let RE_ASSETID = /\b(PMBH|HMN|COF|CCN|KEM|CN|CO|PM|DO)[\s.\-_\/]{0,2}([A-Z0-9][A-Z0-9.\-_\/]{2,})/;
 function findAssetId(text){
   const U = String(text||"").toUpperCase();
   for (const m of U.matchAll(new RegExp(RE_ASSETID.source,"g"))) {
@@ -470,10 +529,10 @@ const UI = {
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
 };
 
-const DEFAULT_ORG = "\\Organizations\\101-NSW Health\\182-MNCLHD";   // the default; anyone can pick another
-const STICKY = ["location","area","org","operator","ownStatus","ownType","agent","triCurrencyUO"];
-const NAMEPARTS = ["atype","area","label","cap"];
-const buildName = r => String(r.atype||"").trim() ? NAMEPARTS.map(k=>String(r[k]||"").trim()).filter(Boolean).join(" - ").slice(0,(defsOf(r).F.name||{}).max||150) : "";
+let DEFAULT_ORG = "\\Organizations\\101-NSW Health\\182-MNCLHD";   // the default; anyone can pick another
+let STICKY = ["location","area","org","operator","ownStatus","ownType","agent","triCurrencyUO","cstDCAssessedByTX"];
+let NAMEPARTS = ["atype","area","label","cap"];
+const buildName = r => String(r[NAMEPARTS[0]]||"").trim() ? NAMEPARTS.map(k=>String(r[k]||"").trim()).filter(Boolean).join(" - ").slice(0,(defsOf(r).F.name||{}).max||150) : "";
 const SVG = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const ICON = {
   fixed:SVG('<path d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11z"/><circle cx="12" cy="10" r="2"/>'),
@@ -493,6 +552,7 @@ const ICON = {
   "Vehicles":SVG('<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>'),
 };
 function srcInfo(src, f){
+  if (PICKERS[src]) return Object.assign({strip:"",ph:"Search"}, PICKERS[src], PICKERS[src].title ? {} : {title:f ? f.label : "Choose"});
   if (src==="types") return {title:"Asset type",strip:"",ph:"Search asset type, e.g. scales, chiller, pump",free:"Not in the asset type list."};
   if (src.startsWith("Location")) return {title:"Primary location",strip:"\\Locations\\",ph:"Search building, level or room",hint:"Type a room number or name, e.g. ED031 or plant room."};
   if (src==="Organization:triPathTX") return {title:"Organization",strip:"\\Organizations\\",ph:"Search department",hint:"Type a department or service name."};
@@ -502,7 +562,7 @@ function srcInfo(src, f){
   return {title:f ? f.label : "Choose",strip:"",ph:"Search"};
 }
 // Building System Class follows from the asset type. First matching rule wins; the user can still change it.
-const CLASS_RULES = [
+let CLASS_RULES = [
   ["Fire", /alarm|detector|indicating|call point|speaker|strobe|warning|warden|sounder|graphic|aspirating/i, "D7050"],
   ["Fire", /door|shutter/i, "C1030"], ["Fire", /louver/i, "B2070"], ["Fire", /extinguisher|blanket/i, "D4030"], ["Fire", /curtain|stopping|block plan/i, ""], ["Fire", /./, "D4010"],
   ["Mechanical", /medical refrigerator/i, "E1020"], ["Mechanical", /domestic/i, "E1060"], ["Mechanical", /refrigerator|freezer|cool room|ice maker/i, "E1050"],
@@ -527,6 +587,33 @@ const CLASS_RULES = [
   ["Communications", /radio|paging/i, "D6020"], ["Communications", /antenna system/i, "D6060"], ["Communications", /./, "D6030"],
   ["Vehicles", /./, "E1010"],
 ];
+// Fill what usually follows from the asset type (e.g. statutory maintenance). Only empty or auto-filled fields change.
+async function autoTypeFills(){
+  if (!cur || !cur.atype) return;
+  const T = await loadList("types"); if (!cur || !T.meta) return;
+  const meta = T.meta.find(o => o.t===cur.atype); if (!meta) return;
+  let changed = false;
+  for (const [g, re, vals] of TYPE_FILLS) { if (g!==meta.g || !re.test(meta.t)) continue;
+    for (const [k, v] of Object.entries(vals)) { if (!F[k] || (cur[k] && !aiFilled.has(k)) || cur[k]===v) continue;
+      if (F[k].opts && !F[k].opts.includes(v)) continue;
+      cur[k] = v; aiFilled.add(k); aiWhy[k] = "usual for this asset type"; changed = true; }
+    break; }
+  if (changed) { dirty = true; if (!$("view-edit").hidden) renderForm(); }
+}
+// A specification reads "CLASS : MAKE : MODEL": fill an empty make and model from it, then the asset type and class.
+async function fillFromSpec(){
+  if (!cur || !cur.spec) return;
+  const parts = String(cur.spec).split(" : ").map(x => x.trim()), bad = /^(unknown|generic|various|n\/?a|tbc|unspecified|-)$/i;
+  if (parts.length>=3) {
+    if (F.make && parts[1] && !bad.test(parts[1]) && (!cur.make || aiWhy.make==="from the specification")) { cur.make = parts[1]; aiFilled.add("make"); aiWhy.make = "from the specification"; }
+    if (F.model && parts[2] && !bad.test(parts[2]) && (!cur.model || aiWhy.model==="from the specification")) { cur.model = parts[2]; aiFilled.add("model"); aiWhy.model = "from the specification"; }
+  }
+  if (!cur.atype || aiWhy.atype==="from the specification") {
+    const t = await typeFromSpec(cur.spec);
+    if (cur && t && cur.atype!==t) { cur.atype = t; aiFilled.add("atype"); aiWhy.atype = "from the specification"; if (!cur.nameManual) cur.name = buildName(cur); }
+  }
+  dirty = true; await autoClass(); await autoTypeFills();
+}
 async function autoClass(){
   if (!cur || !F.cls || !cur.atype || (cur.cls && !aiFilled.has("cls"))) return;
   const forKey = cur.key, [T, C] = await Promise.all([loadList("types"), loadList(F.cls.src)]);
@@ -540,18 +627,22 @@ async function autoClass(){
 // Fill the specification when exactly one entry has this make and model number; then name the asset type from it.
 async function matchSpec(L){
   L = L || await loadList(specSrc()); if (!cur) return;
-  specSugg = suggestSpecs(L, cur.make, cur.model, cur.atype);
+  const T = await loadList("types"), meta = T.meta && cur.atype ? T.meta.find(o => o.t===cur.atype) : null;
+  specSugg = suggestSpecs(L, cur.make, cur.model, cur.atype, ((meta && meta.v) || []).map(v => v.toUpperCase()));
   let pick = specExact && specSugg.length===1 ? specSugg[0] : "";
   if (specExact && !pick && cur.model) {   // several entries share this model number: keep the one that fits the asset type
     const M = fold(cur.model), same = specSugg.filter(x => fold(x.split(" : ").pop())===M);
     if (same.length===1) pick = same[0];
     else if (same.length>1 && cur.atype) { const fit = []; for (const x of same) if (await typeFromSpec(x)===cur.atype) fit.push(x); if (fit.length===1) pick = fit[0]; }
   }
+  const codes = ((meta && meta.v) || []).map(v => v.toUpperCase());
+  if (pick && codes.length && specCode(pick.toUpperCase()) && !codeFits(pick.toUpperCase(), codes)) pick = "";   // its VBIS class doesn't fit the asset type: suggest it, don't fill it
   if (pick && (!cur.spec || aiFilled.has("spec")) && cur.spec!==pick) { cur.spec = pick; aiFilled.add("spec"); aiWhy.spec = "matched to the model number"; dirty = true; }
   if (cur.spec && (!cur.atype || aiWhy.atype==="from the specification")) {
     const t = await typeFromSpec(cur.spec);
     if (t && cur.atype!==t) { cur.atype = t; aiFilled.add("atype"); aiWhy.atype = "from the specification"; if (!cur.nameManual) cur.name = buildName(cur); }
   }
+  autoClass(); autoTypeFills();
 }
 const TYPE_WORDS = [[/SPLIT SYSTEM|DIRECT EXPANSION|PACKAGE(D)? UNIT|ROOM AIR CONDITIONER|AIR CONDITIONER(?! CONDENSER)/,"Air Conditioning Unit"],[/FAN COIL/,"Fan Coil Units"],[/HOT WATER|WATER HEATER/,"Hot Water Unit"],[/EXHAUST FAN|SUPPLY FAN|\bFANS?\b/,"Fans"],[/EXTINGUISHER/,"Portable Fire Extinguisher"],[/SWITCHBOARD|DISTRIBUTION BOARD/,"Switchboard"],[/THERMOSTATIC MIXING/,"Valves"],[/GENERATOR|GENSET/,"Generator"],[/\bUPS\b|UNINTERRUPTIBLE/,"UPS"],[/COOL ?ROOM/,"Cool Room"],[/ICE MAKER/,"Ice Maker"],[/DISHWASHER/,"Dishwasher"],[/PATIENT SCALE|\bSCALES?\b/,"Patient Scales"],[/\bBEDS?\b/,"Patient Beds"],[/PATIENT LIFT|HOIST/,"Patient Lifts/Cranes"],[/STERILI[SZ]ER|AUTOCLAVE/,"Sterilisers/Autoclave (CSSD)"],[/CCTV CAMERA|\bCAMERAS?\b/,"CCTV Camera"],[/CARD READER/,"Card Reader"],[/INTERCOM/,"Intercom"],[/DURESS/,"Duress"]];
 let vbisIdx = null;
@@ -596,14 +687,15 @@ const el = (tag, attrs={}, ...kids) => {
 const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const newKey = () => "a_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 let toastTimer;
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, 3800); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, 6500); }
+$("toast").addEventListener("click", () => { $("toast").hidden = true; });
 const timeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}), ms))]);
 
 /* ---------- lookup lists ---------- */
 const lists = {};
 /* The lists are built into the app in encrypted form (data.bin). An access code, normally delivered inside an
    invitation link, unlocks them once; after that they are kept on the phone. Nothing in the app can change them. */
-const PACK_VERSION = "2026-11-18c";
+const PACK_VERSION = "2026-12-06a";
 const cleanCode = c => String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const savedCode = () => { try { return localStorage.getItem("pmbh-code")||""; } catch(e) { return ""; } };
 async function fetchPack(code){
@@ -618,17 +710,24 @@ async function fetchPack(code){
 }
 async function openPack(code){
   let p = await Store.getKV("lists"); if (p && p.fmt!==2) p = null;
+  if (!p && !code && savedCode()) { try { p = await fetchPack(savedCode()); await Store.setKV("lists", p); } catch(e) { p = null; } }   // works offline: the lists file is kept on the phone
   if (code) {
     try { p = await fetchPack(code); await Store.setKV("lists", p); try { localStorage.setItem("pmbh-code", cleanCode(code)); } catch(e) {} }
     catch(e) { if (!p) throw e; }
-    return p;
+    applyConfig(p && p.config); return p;
   }
   if (p && p.packVersion!==PACK_VERSION && savedCode() && Store.online()) refreshPack(savedCode());
-  return p;
+  applyConfig(p && p.config); return p;
+}
+// A wrong-looking lists file can come from a captive Wi-Fi page or a half-finished download. Check twice before locking.
+async function packReallyChanged(){
+  try { const r = await fetch("data.bin?check="+Date.now(),{cache:"no-store"}); if (!r.ok) return false;
+    const b = new Uint8Array(await r.arrayBuffer()); return b.length > 1000 && !/^\s*</.test(new TextDecoder().decode(b.slice(0,20)));
+  } catch(e) { return false; }
 }
 async function refreshPack(code){
   try { const p = await fetchPack(code); await Store.setKV("lists", p); toast("The lists were updated. Close and reopen the app to use them."); }
-  catch(e) { if (e && e.code==="bad") { await Store.setKV("lists", null); try { localStorage.removeItem("pmbh-code"); } catch(x) {} location.reload(); } }   // access was withdrawn
+  catch(e) { if (e && e.code==="bad" && Store.online() && await packReallyChanged()) { await Store.setKV("lists", null); try { localStorage.removeItem("pmbh-code"); } catch(x) {} location.reload(); } }   // access was withdrawn
 }
 const getPack = () => Promise.resolve(PACK);
 function loadList(name){
@@ -647,15 +746,23 @@ function searchList(L, q, limit=60){
   out.sort((a,b)=>L.up[a].length-L.up[b].length);
   return out.slice(0,limit).map(i=>L.raw[i]);
 }
-function suggestSpecs(L, make, model, type){
+const specCode = u => { const m = /^\s*([A-Z]{2,4}(?:-[A-Z0-9]+)+) - /.exec(u); return m ? m[1] : ""; };
+const codeFits = (u, codes) => { const c = specCode(u); return !!c && codes.some(v => c===v || c.startsWith(v+"-")); };
+function suggestSpecs(L, make, model, type, codes){
+  codes = codes || [];
   const mk = tokens(make)[0], md = String(model||"").toUpperCase().trim(), mdc = md.replace(/[\s\-]/g,""), tt = tokens(type).filter(t=>t.length>2).slice(0,3);
-  if (!mk && md.length<2) return [];
+  if (!mk && md.length<2) {   // no make or model yet: offer the general entries for this asset type's VBIS class
+    specExact = false; if (!codes.length) return [];
+    const hit = []; for (let i=0;i<L.up.length && hit.length<400;i++) if (codeFits(L.up[i], codes)) hit.push(i);
+    hit.sort((a,b) => (/UNKNOWN|GENERIC/.test(L.up[b])?1:0) - (/UNKNOWN|GENERIC/.test(L.up[a])?1:0) || L.up[a].length-L.up[b].length);
+    return hit.slice(0,5).map(i => L.raw[i]);
+  }
   const scored = [];
   for (let i=0;i<L.up.length;i++){
     const u = L.up[i]; let s = 0;
     if (md.length>=5 ? (u.includes(md) || u.replace(/[\s\-]/g,"").includes(mdc)) : (md.length>=2 && u.split(/[^A-Z0-9]+/).includes(md))) s += 6;
     if (mk && mk.length>=2 && u.includes(mk)) s += 3;
-    if (s) { for (const t of tt) if (u.includes(t.replace(/S$/,""))) s += 1; scored.push([s,i]); }
+    if (s) { for (const t of tt) if (u.includes(t.replace(/S$/,""))) s += 1; if (codes.length && codeFits(u, codes)) s += 2; scored.push([s,i]); }
   }
   scored.sort((a,b)=>b[0]-a[0] || L.up[a[1]].length-L.up[b[1]].length);
   const top = scored.slice(0,6);
@@ -667,29 +774,46 @@ function suggestSpecs(L, make, model, type){
 /* ---------- storage: everything stays on this phone (IndexedDB) ---------- */
 const Store = {
   mode:"local", assets:null, idb:null, mem:new Map(), kv:new Map(), blobs:new Map(), cloudDown:false, ready:null,
-  async init(){
-    try { this.idb = await new Promise((res,rej)=>{ const r = indexedDB.open("pmbh-capture",2);
+  open(){ return new Promise((res,rej)=>{ const r = indexedDB.open("pmbh-capture",2);
       r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("records")) d.createObjectStore("records",{keyPath:"key"}); if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos"); if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv"); };
-      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch(e) { this.idb = null; }
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+      r.onsuccess = () => { const d = r.result; d.onclose = () => { if (this.idb===d) this.idb = null; }; d.onversionchange = () => { d.close(); if (this.idb===d) this.idb = null; }; res(d); };
+      r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("blocked")); }); },
+  // The phone's database can drop its connection (iPhones do this after the app sits in the background, or when the
+  // network changes). Reconnect and try again, a few times, before giving up; never fall back to an empty list.
+  async db(){
+    if (this.idb) return this.idb;
+    if (!this.opening) this.opening = (async () => { let err;
+      for (const wait of [0, 300, 1000, 2500]) { if (wait) await new Promise(r=>setTimeout(r,wait));
+        try { this.idb = await this.open(); this.broken = false; return this.idb; } catch(e) { err = e; } }
+      this.broken = true; throw err || new Error("no database"); })().finally(() => { this.opening = null; });
+    return this.opening;
   },
-  tx(store, mode, fn){ return new Promise((res,rej)=>{ const t=this.idb.transaction(store,mode); const rq=fn(t.objectStore(store)); t.oncomplete=()=>res(rq&&rq.result); t.onerror=()=>rej(t.error); }); },
+  async init(){
+    if (typeof indexedDB === "undefined") { this.broken = true; return; }
+    try { await this.db(); } catch(e) {}
+    try { if (navigator.storage && navigator.storage.persist) { const ok = await navigator.storage.persisted(); if (!ok) await navigator.storage.persist(); } } catch(e) {}
+  },
+  async tx(store, mode, fn){
+    const run = d => new Promise((res,rej)=>{ let t; try { t = d.transaction(store,mode); } catch(e) { return rej(e); } const rq = fn(t.objectStore(store)); t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("aborted")); });
+    try { return await run(await this.db()); }
+    catch(e) { if (e && e.name==="QuotaExceededError") throw {code:"quota_exceeded"}; this.idb = null; return await run(await this.db()); }   // reconnect once and retry
+  },
   online(){ return navigator.onLine !== false; },
-  async getKV(k){ if (this.idb) { try { return await this.tx("kv","readonly",st=>st.get(k)); } catch(e) {} } return this.kv.get(k); },
-  async setKV(k, v){ this.kv.set(k, v); if (this.idb) { try { await this.tx("kv","readwrite",st=>st.put(v,k)); } catch(e) {} } },
-  async list(){ return this.idb ? await this.tx("records","readonly",st=>st.getAll()) : [...this.mem.values()]; },
+  async getKV(k){ if (!this.broken) { try { return await this.tx("kv","readonly",st=>st.get(k)); } catch(e) {} } return this.kv.get(k); },
+  async setKV(k, v){ this.kv.set(k, v); if (!this.broken) { try { await this.tx("kv","readwrite",st=>st.put(v,k)); } catch(e) {} } },
+  async list(){ return this.broken ? [...this.mem.values()] : await this.tx("records","readonly",st=>st.getAll()); },
   async put(rec){
     const clean = JSON.parse(JSON.stringify(rec));
-    if (this.idb) await this.tx("records","readwrite",st=>st.put(clean)); else this.mem.set(rec.key, clean);
+    if (this.broken) this.mem.set(rec.key, clean); else await this.tx("records","readwrite",st=>st.put(clean));
     return clean;
   },
   async syncPending(){ return []; },
-  async del(key){ if (this.idb) return await this.tx("records","readwrite",st=>st.delete(key)); this.mem.delete(key); },
+  async del(key){ if (!this.broken) return await this.tx("records","readwrite",st=>st.delete(key)); this.mem.delete(key); },
   pkey(p){ return p.id ? "c:"+p.id : "l:"+p.local; },
   async addPhoto(blob){
     let p = null;
     if (this.assets && this.online()) { try { const r = await timeout(this.assets.upload(blob,{type:"image/jpeg"}), 25000); p = {id:r.id}; } catch(e) {} }
-    if (!p) { const k = newKey(); if (this.idb) { try { await this.tx("photos","readwrite",s=>s.put(blob,k)); } catch(e) {} } p = {local:k}; }
+    if (!p) { const k = newKey(); if (!this.broken) await this.tx("photos","readwrite",s=>s.put(blob,k)); p = {local:k}; }
     this.blobs.set(this.pkey(p), blob);
     return p;
   },
@@ -698,7 +822,7 @@ const Store = {
     let b = null;
     if (p.id) { try { const r = await fetch("/_blob/"+p.id); if (r.ok) b = await r.blob(); } catch(e) {}
       if (!b) b = await new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); c.toBlob(res,"image/jpeg",.9); }; im.onerror=()=>res(null); im.src="/_blob/"+p.id; }); }
-    else if (this.idb) { try { b = await this.tx("photos","readonly",s=>s.get(p.local)); } catch(e) {} }
+    else if (!this.broken) { try { b = await this.tx("photos","readonly",s=>s.get(p.local)); } catch(e) {} }
     if (b) this.blobs.set(k,b);
     return b || null;
   },
@@ -713,7 +837,7 @@ const Store = {
   async delPhoto(p){
     this.blobs.delete(this.pkey(p));
     if (p.id && this.assets) { try { await this.assets.delete(p.id); } catch(e) {} }
-    else if (p.local && this.idb) { try { await this.tx("photos","readwrite",s=>s.delete(p.local)); } catch(e) {} }
+    else if (p.local && !this.broken) { try { await this.tx("photos","readwrite",s=>s.delete(p.local)); } catch(e) {} }
   },
 };
 
@@ -722,6 +846,28 @@ let specExact = false;
 let aiWhy = {};
 let records = [], cur = null, curIsNew = false, curAdded = [], aiFilled = new Set(), specSugg = [];
 let aiCtl = null, dirty = false;
+/* Work in progress is kept on the phone every couple of seconds, and whenever the app goes to the background,
+   so a reload (low memory, camera, network change) never loses what was entered. */
+let draftSig = "";
+async function saveDraft(){
+  if (!cur || !dirty) return;
+  const d = {rec:cur, isNew:curIsNew, added:curAdded, step, ai:[...aiFilled], why:aiWhy, at:Date.now()}, sig = JSON.stringify(d.rec)+step;
+  if (sig===draftSig) return; draftSig = sig;
+  try { await Store.setKV("draft", JSON.parse(JSON.stringify(d))); } catch(e) {}
+}
+function clearDraft(){ draftSig = ""; Store.setKV("draft", null).catch(()=>{}); }
+setInterval(saveDraft, 2000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState==="hidden") saveDraft(); });
+window.addEventListener("pagehide", saveDraft);
+async function restoreDraft(){
+  const d = await Store.getKV("draft"); if (!d || !d.rec || !d.rec.key) return false;
+  openEdit(d.isNew ? null : d.rec);
+  cur = d.rec; curIsNew = !!d.isNew; curAdded = d.added || []; aiFilled = new Set(d.ai||[]); aiWhy = d.why || {}; dirty = true;
+  setTemplate(cur.tpl || ""); step = Math.min(d.step||0, STEPS.length-1);
+  renderTplPick(); renderPhotos(); renderForm(); show("edit");
+  toast("Your unsaved asset was kept. Carry on where you left off.");
+  return true;
+}
 
 const missing = r => defsOf(r).req.filter(k => !String(r[k]||"").trim());
 const needText = (r, m) => "Needs "+m.slice(0,2).map(k=>defsOf(r).F[k].label.toLowerCase()).join(" and ")+(m.length>2?" and "+(m.length-2)+" more":"");
@@ -743,7 +889,6 @@ function holdToSelect(card, r){
     if (held) { held = false; return; }
     if (!selecting) return openEdit(r);
     if (picked.has(r.key)) picked.delete(r.key); else picked.add(r.key);
-    if (!picked.size) selecting = false;
     renderList();
   });
   card.querySelectorAll("img").forEach(im => im.setAttribute("draggable","false"));
@@ -773,9 +918,7 @@ function renderList(){
   if (!records.length) {
     const art = el("div",{class:"art"}); art.insertAdjacentHTML("beforeend", UI.cam);
     list.append(el("div",{class:"empty"}, art, el("h2",{text:"Capture your first asset"}), el("p",{text:"Three steps, about a minute each."}),
-      el("ol",{}, el("li",{text:"Tap Add asset and take photos of the asset: the nameplate, the asset tag and any labels."}),
-        el("li",{text:"Check the make, model and serial that were read, then tap the asset type and room."}),
-        el("li",{text:"Tap Export to save the Excel, with or without photos, on this phone. Copy it to your PC and paste the rows into the AFMO upload sheet."}))));
+      el("ol",{}, ...TEXT.emptySteps.map(t => el("li",{text:t})), el("li",{text:TEXT.emptyExport}))));
   }
   const q = query.trim().toUpperCase().split(/\s+/).filter(Boolean);
   let shown = 0;
@@ -798,14 +941,15 @@ function renderList(){
       card.prepend(el("span",{class:"tickbox","aria-hidden":"true",text:picked.has(r.key)?"✓":""})); }
     holdToSelect(card, r); list.append(card);
   });
-  if (records.length && !selecting) list.append(el("p",{class:"tip",text:"To delete, press and hold an asset. Then tap others, or Select all."}));
+  if (records.length && !selecting) list.append(el("button",{type:"button",class:"btn block",style:"margin-top:14px",text:"Select assets to delete",onclick:()=>{ selecting = true; renderList(); window.scrollTo({top:0,behavior:"smooth"}); }}),
+    el("p",{class:"tip",text:"Tip: you can also press and hold an asset to select it."}));
   // selection mode: a bar at the top of the list, and Delete in place of Export / Add
   const selbar = $("selbar"); selbar.hidden = !selecting;
   if (selecting) { const all = records.length && picked.size===records.length;
-    selbar.replaceChildren(el("b",{text:picked.size+" selected"}),
-      el("button",{type:"button",class:"btn",text:all ? "Clear all" : "Select all",onclick:()=>{ if (all) picked.clear(); else records.forEach(r=>picked.add(r.key)); if (!picked.size) selecting = false; renderList(); }})); }
+    selbar.replaceChildren(el("b",{text:picked.size ? picked.size+" selected" : "Tap assets to select"}),
+      el("button",{type:"button",class:"btn",text:all ? "Clear all" : "Select all",onclick:()=>{ if (all) picked.clear(); else records.forEach(r=>picked.add(r.key)); renderList(); }})); }
   $("btn-export").hidden = $("btn-add").hidden = selecting; $("btn-selcancel").hidden = $("btn-seldel").hidden = !selecting;
-  $("btn-seldel").textContent = "Delete "+(picked.size||"");
+  $("btn-seldel").textContent = "Delete "+(picked.size||""); $("btn-seldel").disabled = !picked.size;
   if (records.length && !shown) list.append(el("div",{class:"note",text:"No asset matches that search.",style:"padding:12px 4px"}));
 }
 
@@ -873,9 +1017,15 @@ function fieldNode(k){
     if (k==="name") cur.nameManual = v.trim() !== buildName(cur);
     else if (NAMEPARTS.includes(k)) syncName(); };
   if (f.type==="select") {
-    ctl = el("div",{id,class:"opts",role:"group","aria-label":f.label}, f.opts.map((o,i) => {
+    const allowed = f.dep && cur[f.dep.parent] && f.dep.map[cur[f.dep.parent]] ? f.opts.filter(o => f.dep.map[cur[f.dep.parent]].includes(o)) : f.opts;
+    ctl = el("div",{id,class:"opts",role:"group","aria-label":f.label}, allowed.map(o => {
+      const i = f.opts.indexOf(o);
       const b = el("button",{type:"button",class:"optb","aria-pressed":cur[k]===o?"true":"false",onclick:()=>{
-        if (cur[k]===o) return; set(o); if (k==="condition" && !cur.assessDate) cur.assessDate = today(); renderForm(); }});
+        if (cur[k]===o) return; set(o);
+        if (k==="condition" && !cur.assessDate) { cur.assessDate = today(); aiFilled.add("assessDate"); aiWhy.assessDate = "today"; }
+        if (f.dep) { const par = Object.keys(f.dep.map).find(x => f.dep.map[x].includes(o)); if (par && cur[f.dep.parent]!==par) { cur[f.dep.parent] = par; aiFilled.add(f.dep.parent); aiWhy[f.dep.parent] = "from "+f.label.toLowerCase(); } }
+        for (const [ck, dep] of Object.entries(DEPENDS)) if (dep.parent===k && cur[ck] && !(dep.map[o]||[]).includes(cur[ck])) cur[ck] = "";
+        renderForm(); nextQuestion(k); }});
       if (f.icons) b.insertAdjacentHTML("beforeend", ICON[f.icons[i]]);
       if (f.scale) { const m = /^(\d) - (.*)$/.exec(o); b.append(el("span",{class:"dot",style:"background:var(--s"+f.scale[i]+")",text:m?m[1]:""}), m?m[2]:o); }
       else b.append(o);
@@ -913,7 +1063,7 @@ function fieldNode(k){
       const rest = String(cur.id||"").toUpperCase().replace(new RegExp("^("+ASSET_PREFIXES.join("|")+")[\\s.\\-_/]*"),"");
       cur.id = x+rest; dirty = true; aiFilled.delete("id"); renderForm(); const i = $("f-id"); if (i) { i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }}));
     node.append(q);
-    if (v && !pre) node.append(el("div",{class:"fnote bad",text:"Asset IDs start with "+ASSET_PREFIXES.join(", ")+". Check this one."}));
+    if (v && !pre && ASSET_PREFIXES.length) node.append(el("div",{class:"fnote bad",text:"Asset IDs start with "+ASSET_PREFIXES.join(", ")+". Check this one."}));
   }
   if (k==="parent") {
     const ids = [...new Set(records.filter(r=>r.key!==cur.key && r.id).slice(-6).reverse().map(r=>r.id))];
@@ -929,7 +1079,7 @@ function fillSugg(box){
   if (have) loadList(specSrc()).then(L => { if (!L.failed && cur.spec===have && !L.raw.includes(have) && !box.querySelector(".chip")) box.prepend(el("span",{class:"chip warn",text:"Not in the template's specification list"})); });
   const opts = specSugg.filter(s=>s!==have);
   if (!opts.length && !have && (cur.make || cur.model)) box.append(el("div",{class:"note",text:"No specification in AFM matches this make and model number. Search the list, or ask for a new specification to be created."}));
-  if (opts.length) { box.append(el("div",{class:"cap",text:specExact?"This model number in AFM":"Same make in AFM, but not this model number. Choose one only if it is the same model."})); opts.forEach(s => box.append(el("button",{type:"button",text:s.trim(),onclick:()=>{ cur.spec=s; dirty=true; renderForm(); }}))); }
+  if (opts.length) { box.append(el("div",{class:"cap",text:specExact?"This model number in AFM":(!cur.make && !cur.model) ? "General entries for this asset type. Pick one if the make and model are not known." : "Same make in AFM, but not this model number. Choose one only if it is the same model."})); opts.forEach(s => box.append(el("button",{type:"button",text:s.trim(),onclick:()=>{ cur.spec=s; dirty=true; aiFilled.delete("spec"); delete aiWhy.spec; fillFromSpec().then(() => { if (cur) renderForm(); }); }}))); }
 }
 function syncName(){
   if (!cur || cur.nameManual) return;
@@ -941,6 +1091,15 @@ async function updateSugg(){
   const L = await loadList(specSrc()); if (!cur) return;
   const before = cur.spec; await matchSpec(L); if (cur.spec!==before) { renderForm(); autoClass(); return; }
   const box = $("spec-sugg"); if (box) fillSugg(box);
+}
+// After a choice is tapped, bring the next question into view (no swiping needed); on the last one, point at Next.
+function nextQuestion(k){
+  const here = document.getElementById("f-"+k); if (!here) return;
+  const all = [...document.querySelectorAll("#form .f")], i = all.indexOf(here.closest(".f")), nx = all[i+1];
+  setTimeout(() => {
+    if (nx) { const r = nx.getBoundingClientRect(); if (r.top > innerHeight*0.55 || r.top < 80) nx.scrollIntoView({behavior:"smooth", block:"center"}); }
+    else { const b = $("btn-next"); b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); }
+  }, 120);
 }
 function renderForm(){
   const form = $("form"), st = STEPS[step];
@@ -1051,7 +1210,7 @@ async function applyRead(r, forKey){
   if (!vals.model && g("model")) vals.model = g("model");
   if (vals.model && !/\d/.test(vals.model) && !vals.modelName) { vals.modelName = vals.model; vals.model = ""; }   // a model with no digits is a name, not a number
   if (/^(manufacturer|manufactured|model|serial|made|type|unknown|n\/?a)$/i.test(vals.make)) vals.make = "";
-  if (vals.id) { const v = vals.id.toUpperCase().replace(/\s+/g,""); vals.id = ASSET_PREFIXES.some(x=>v.startsWith(x)) ? v : ""; }
+  if (vals.id) { const v = vals.id.toUpperCase().replace(/\s+/g,""); vals.id = !ASSET_PREFIXES.length || ASSET_PREFIXES.some(x=>v.startsWith(x)) ? v : ""; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(vals.mfgDate)) vals.mfgDate = "";
   const [T, dict, L] = await Promise.all([loadList("types"), getDict(), loadList(specSrc())]);
   if (!cur || cur.key!==forKey) return null;
@@ -1583,7 +1742,7 @@ function openPicker(k){
     const input = el("input",{type:"search",id:"pick-q",placeholder:S.ph,autocomplete:"off","aria-label":S.ph});
     const res = el("div",{class:"results"});
     body.append(input, res);
-    const choose = v => { cur[k] = v; dirty = true; aiFilled.delete(k); if (NAMEPARTS.includes(k) && !cur.nameManual) cur.name = buildName(cur); if (k==="atype") { queueSugg(); autoClass(); } if (k==="spec") { delete aiWhy.spec; matchSpec().then(() => { renderForm(); autoClass(); }); } close(); renderForm(); };
+    const choose = v => { cur[k] = v; dirty = true; aiFilled.delete(k); if (NAMEPARTS.includes(k) && !cur.nameManual) cur.name = buildName(cur); if (k==="atype") { queueSugg(); autoClass(); autoTypeFills(); } if (k==="spec") { delete aiWhy.spec; fillFromSpec().then(() => { if (cur) renderForm(); }); } close(); renderForm(); };
     const L = await loadList(f.src);
     const show = v => (v.startsWith(S.strip)?v.slice(S.strip.length):v).trim();
     let group = "";
@@ -1594,7 +1753,7 @@ function openPicker(k){
       if (!q && L.meta && !group) {
         const counts = {}; for (const o of L.meta) counts[o.g] = (counts[o.g]||0)+1;
         const tiles = el("div",{class:"tiles"});
-        for (const g of Object.keys(ICON).filter(g=>counts[g])) { const b = el("button",{type:"button",class:"tile",onclick:()=>{ group = g; draw(); }}); b.insertAdjacentHTML("beforeend", ICON[g]); b.append(g, el("small",{text:counts[g]+" types"})); tiles.append(b); }
+        for (const g of [...Object.keys(ICON).filter(g=>counts[g]), ...Object.keys(counts).filter(g=>!ICON[g])]) { const b = el("button",{type:"button",class:"tile",onclick:()=>{ group = g; draw(); }}); b.insertAdjacentHTML("beforeend", ICON[g] || UI.search); b.append(g, el("small",{text:counts[g]+" types"})); tiles.append(b); }
         res.append(el("div",{class:"note",text:"Pick a discipline, or type above to search.",style:"padding:4px 0 8px"}), tiles);
         items = [];
       } else if (!q && L.meta) {
@@ -1602,8 +1761,8 @@ function openPicker(k){
         items = L.meta.filter(o=>o.g===group).map(o=>o.t).sort();
       } else if (!q) {
         const recent = [...new Set(records.map(r=>r[k]).filter(Boolean).reverse())].slice(0,8);
-        items = k==="spec" && specSugg.length ? specSugg : recent;
-        if (items.length) res.append(el("div",{class:"note",text:k==="spec"&&specSugg.length?"Closest matches for this make and model":"Used recently",style:"padding:4px 0"}));
+        items = k==="spec" && specSugg.length ? specSugg : (L.raw.length && L.raw.length<=40) ? L.raw : recent;
+        if (items.length) res.append(el("div",{class:"note",text:k==="spec"&&specSugg.length?"Closest matches for this make and model":(L.raw.length<=40?"Tap one, or type to search":"Used recently"),style:"padding:4px 0"}));
         else res.append(el("div",{class:"note",text: L.failed ? "There is no list for this field. Type the value and use it as written." : (S.hint || "Start typing to search."),style:"padding:8px 0"}));
       } else {
         items = searchList(L, q);
@@ -1625,7 +1784,7 @@ async function saveCur(){
   let rec = Object.assign({}, cur); const removed = rec._removed || []; delete rec._removed;
   rec.updatedAt = new Date().toISOString();
   try {
-    rec = await Store.put(rec);
+    rec = await Store.put(rec); clearDraft();
     const i = records.findIndex(r=>r.key===rec.key); if (i>=0) records[i] = rec; else records.push(rec);
     removed.forEach(p=>Store.delPhoto(p));
     if (aiCtl) aiCtl.abort();
@@ -1640,20 +1799,20 @@ async function saveCur(){
         el("button",{type:"button",class:"btn primary block",onclick:()=>{ close(); openEdit(null); }}, "Add the next asset"),
         el("button",{type:"button",class:"btn block",text:"Back to the list",onclick:close})); });
   } catch(e) {
-    toast(e && e.code==="quota_exceeded" ? "Storage is full. Export and clear the list, then save again." : "Could not save. Check your connection and tap Save again.");
+    toast(e && e.code==="quota_exceeded" ? "Storage is full. Export and clear the list, then save again." : "Could not save just now. Your entry is kept; tap Save again.");
   } finally { btn.disabled = false; btn.textContent = "Save"; $("btn-next").disabled = false; }
 }
 async function leaveEdit(){
   if (dirty && !(await confirmSheet("Discard changes?","This asset has changes that are not saved.","Discard",true))) return;
   if (aiCtl) aiCtl.abort();
   curAdded.forEach(p=>Store.delPhoto(p));
-  cur = null; show("list");
+  cur = null; dirty = false; clearDraft(); show("list");
 }
 async function deleteCur(){
   if (!(await confirmSheet("Delete this asset?","The asset and its photos are removed for good.","Delete",true))) return;
-  try { await Store.del(cur.key); } catch(e) { return toast("Could not delete. Check your connection and try again."); }
+  try { await Store.del(cur.key); } catch(e) { return toast("Could not delete just now. Try again."); }
   (cur.photos||[]).concat(cur._removed||[]).forEach(p=>Store.delPhoto(p));
-  records = records.filter(r=>r.key!==cur.key); cur = null; renderList(); show("list"); toast("Asset deleted.");
+  records = records.filter(r=>r.key!==cur.key); cur = null; dirty = false; clearDraft(); renderList(); show("list"); toast("Asset deleted.");
 }
 
 /* ---------- export ---------- */
@@ -1665,13 +1824,13 @@ const spaceId = r => String(r.location||"").split("\\").filter(Boolean).pop() ||
 const photoFolder = (r,i) => winSafe(String(i+1).padStart(3,"0")+" "+(r.name || [r.make,r.model].filter(Boolean).join(" ") || "Unnamed asset")+(spaceId(r) ? " - "+spaceId(r) : " - no space"), 100);
 const photoNames = (r,i) => (r.photos||[]).map((p,n) => "Photos/"+photoFolder(r,i)+"/"+(winSafe(r.id||r.barcode||r.serial,40).replace(/ /g,"_") || "photo")+"_"+(n+1)+".jpg");
 const usedTemplates = () => PACK.templates.filter(t => records.some(r => defsOf(r).tpl.id===t.id));
-const xlsxName = t => "Asset Capture - "+t.title+" - "+today()+" - NOT the upload file.xlsx";
+const xlsxName = t => TEXT.appName+" - "+t.title+" - "+today()+" - NOT the upload file.xlsx";
 function buildWorkbook(tpl, withPhotos){
   const Ft = defsFor(tpl.id).F, colKey = {}; for (const [k,f] of Object.entries(Ft)) if (f.col) colKey[f.col] = k;
   const mine = records.map((r,i)=>[r,i]).filter(([r]) => defsOf(r).tpl.id===tpl.id);
   const rows = [tpl.headers];
   mine.forEach(([r],n) => rows.push(tpl.headers.map(h => {
-    if (h==="CSTDCRECORDIDTX") return String(n+1);
+    if (h===TEXT.recordCol) return String(n+1);
     const k = colKey[h]; if (!k) return null;
     const v = r[k]; if (v==null || v==="") return null;
     if (Ft[k].type==="duration") { const d = parseDuration(v); return {t:"s",v: d ? fmtDuration(d) : String(v)}; }
@@ -1687,12 +1846,9 @@ function buildWorkbook(tpl, withPhotos){
   const wb = XLSX.utils.book_new();
   const readme = XLSX.utils.aoa_to_sheet([
     ["THIS IS NOT THE FINAL UPLOAD FILE"],[""],
-    ["It was saved by the Asset Capture app on "+today()+". "+mine.length+" "+tpl.title+" asset(s)."],[""],
-    ["To load these assets into AFM:"],
-    ["1. Open the AFMO "+tpl.title+" data load template (.xlsm) on your PC."],
-    ["2. In this file, open the sheet “"+tpl.sheet+"” and copy every row under the header row."],
-    ["3. In the template, paste them into row 2 of the sheet “"+tpl.sheet+"”."],
-    ["4. In the template, press Ctrl-Shift-V to validate, then continue the data load as usual."],[""],
+    ["It was saved by the "+TEXT.appName+" app on "+today()+". "+mine.length+" "+tpl.title+" asset(s)."],[""],
+    ["To load these assets into "+TEXT.target+":"],
+    ...TEXT.readme.map(t => [t.replace(/\{title\}/g, tpl.title).replace(/\{sheet\}/g, tpl.sheet)]),[""],
     ["The “Capture Log” sheet keeps make, model, photos and other details that the template has no column for."]]);
   readme["!cols"] = [{wch:110}];
   XLSX.utils.book_append_sheet(wb, readme, "READ ME FIRST");
@@ -1710,17 +1866,17 @@ async function doExport(kind, btn, status){
     if (typeof XLSX==="undefined" || (kind==="zip" && typeof JSZip==="undefined")) throw {code:"lib"};
     let blob, name, lost = 0;
     const used = usedTemplates();
-    const top = "Asset Capture "+today()+"/";   // everything sits inside one folder when unzipped
+    const top = TEXT.appName+" "+today()+"/";   // everything sits inside one folder when unzipped
     if (kind==="xlsx" && used.length===1) { blob = buildWorkbook(used[0], false); name = xlsxName(used[0]); }
     else if (kind==="xlsx") { const zip = new JSZip(); for (const t of used) zip.file(top+xlsxName(t), buildWorkbook(t, false));
-      blob = await zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/zip"}); name = "Asset Capture - "+today()+" - Excel - NOT the upload file.zip"; }
+      blob = await zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/zip"}); name = TEXT.appName+" - "+today()+" - Excel - NOT the upload file.zip"; }
     else {
       const zip = new JSZip(); for (const t of used) zip.file(top+xlsxName(t), buildWorkbook(t, true));
       const total = records.reduce((n,r)=>n+(r.photos||[]).length,0); let done = 0;
       for (let i=0;i<records.length;i++) { const names = photoNames(records[i],i);
         for (let n=0;n<names.length;n++) { status.textContent = "Collecting photo "+(++done)+" of "+total+"…"; const b = await Store.photoBlob(records[i].photos[n]); if (b) zip.file(top+names[n], b); else lost++; } }
       status.textContent = "Packing…";
-      blob = await zip.generateAsync({type:"blob",compression:"STORE",mimeType:"application/zip"}); name = "Asset Capture - "+today()+" - with photos - NOT the upload file.zip";
+      blob = await zip.generateAsync({type:"blob",compression:"STORE",mimeType:"application/zip"}); name = TEXT.appName+" - "+today()+" - with photos - NOT the upload file.zip";
     }
     status.textContent = "";
     await saveFile(name, blob);
@@ -1736,9 +1892,9 @@ function openExport(){
     const need = records.filter(r=>missing(r).length).length, nPhotos = records.reduce((n,r)=>n+(r.photos||[]).length,0);
     const status = el("div",{class:"note",role:"status"});
     body.append(el("div",{class:"warnbox"}, el("b",{text:"This is not the final upload file"}),
-      el("p",{text:"Export saves a working copy on this phone. On your PC, copy its rows into the Asset Data Upload sheet (the AFMO .xlsm template), then validate there."})),
+      el("p",{text:TEXT.exportNote})),
       el("ol",{class:"steps"}, el("li",{text:"Save the file on this phone."}), el("li",{text:"Copy it to your PC: USB cable, or however you normally move files from this phone."}),
-        el("li",{text:"Open it, copy the rows under the header on the data sheet, and paste them into row 2 of the same sheet in the AFMO template."}), el("li",{text:"In the template press Ctrl-Shift-V to validate."})));
+        ...TEXT.exportSteps.map(t => el("li",{text:t}))));
     if (need) body.append(el("div",{class:"banner",style:"margin:0",text:need+" of "+records.length+" assets are missing required answers. The template will flag them when you validate."}));
     const b1 = el("button",{type:"button",class:"btn primary block",text:"Save Excel and photos (ZIP)"}), b2 = el("button",{type:"button",class:"btn block",text:"Save Excel only"});
     b1.onclick = () => doExport("zip", b1, status); b2.onclick = () => doExport("xlsx", b2, status);
@@ -1753,7 +1909,7 @@ function openExport(){
           records = left; renderList(); toast(left.length ? left.length+" assets could not be deleted. Try again." : "List cleared."); }})));
   });
 }
-const APP_VERSION = "2 Dec 2026, build 29";
+const APP_VERSION = "6 Dec 2026, build 31";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
@@ -1798,14 +1954,20 @@ function openHelp(){
           el("li",{text:"Paste it below and tap Save key. It stays on this phone only. The app works out which service the key belongs to."}))),
         key,
         el("button",{type:"button",class:"btn block",text:"Save key",onclick:()=>{ try { localStorage.setItem("pmbh-ocrkey", key.value.trim()); localStorage.removeItem("pmbh-ocrmodel"); if (key.value.trim()) { localStorage.setItem("pmbh-reader","online"); reader = "online"; } } catch(e) {} if (!key.value.trim() && reader==="online") reader = "device"; renderReader(); toast(key.value.trim() ? "Online OCR key saved on this phone." : "Online OCR key removed."); }})),
+      el("div",{class:"opt"}, el("h3",{text:"Text size"}),
+        el("p",{text:"Make the writing in this app bigger. It changes only this app."}),
+        el("div",{class:"opts",role:"group","aria-label":"Text size"}, ...[["","Large"],["larger","Larger"],["largest","Largest"]].map(([v,t]) =>
+          el("button",{type:"button",class:"optb","aria-pressed":(document.documentElement.dataset.text||"")===v?"true":"false",text:t,onclick:e=>{
+            if (v) document.documentElement.dataset.text = v; else delete document.documentElement.dataset.text;
+            try { localStorage.setItem("pmbh-text", v); } catch(x) {}
+            e.target.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b===e.target?"true":"false")); }})))),
       el("div",{class:"opt"}, el("h3",{text:"Where your work is kept"}),
         el("p",{text:"Assets and photos are stored on this phone only, inside this app. Nothing leaves the phone unless you use Online OCR or copy an export off it. Export at the end of each day: clearing the browser's site data, or removing the app, deletes them."})),
-      el("div",{class:"opt"}, el("h3",{text:"Getting the data into AFM"}),
+      el("div",{class:"opt"}, el("h3",{text:"Getting the data into "+TEXT.target}),
         el("ol",{class:"steps"},
           el("li",{text:"Tap Export and save the file on this phone. It is a working copy, not the final upload file."}),
           el("li",{text:"Copy it to your PC."}),
-          el("li",{text:"Open it, copy the rows under the header on the data sheet, and paste them into row 2 of the matching Data sheet in that category's AFMO .xlsm template."}),
-          el("li",{text:"Press Ctrl-Shift-V in the template to validate, then continue the data load as usual."}))),
+          ...TEXT.setupSteps.map(t => el("li",{text:t})))),
       el("div",{class:"note",text:"Version "+APP_VERSION+". Updates arrive by themselves the next time the app is opened with signal. Nothing needs reinstalling."}));
   });
 }
@@ -1825,10 +1987,11 @@ for (const id of ["in-cam","in-gal"]) $(id).addEventListener("change", e => { co
 
 async function loadRecords(){
   const b = $("banner");
-  try { records = (await Store.list()).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))); b.hidden = true;
+  try { let got; try { got = await Store.list(); } catch(e) { await new Promise(r=>setTimeout(r,800)); Store.idb = null; got = await Store.list(); }
+    records = got.sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt))); b.hidden = true;
     if (Store.cloudDown) { b.hidden = false; b.className = "banner"; b.replaceChildren("No connection. Only assets waiting on this phone are shown; new ones are kept here until you are back online. ", el("button",{type:"button",class:"btn",text:"Try again",style:"min-height:36px;margin-left:6px",onclick:()=>{ b.textContent = "Loading…"; loadRecords(); }})); }
     else doSync(false); }
-  catch(e) { b.hidden = false; b.className = "banner bad"; b.replaceChildren("Your saved assets could not be loaded. ", el("button",{type:"button",class:"btn",text:"Try again",style:"min-height:36px;margin-left:6px",onclick:()=>{ b.textContent = "Loading…"; loadRecords(); }})); }
+  catch(e) { b.hidden = false; b.className = "banner bad"; b.replaceChildren("Your saved assets could not be opened just now. They are still on this phone. ", el("button",{type:"button",class:"btn",text:"Try again",style:"min-height:36px;margin-left:6px",onclick:()=>{ b.textContent = "Loading…"; loadRecords(); }})); }
   renderList();
 }
 let syncing = false;
@@ -1857,8 +2020,8 @@ async function bioCheck(){   // resolves true when the phone confirmed the finge
   return !!(flags & 0x04);   // the phone confirmed the user
 }
 async function bioEnable(){
-  const c = await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:"Asset Capture", id:location.hostname},
-    user:{id:crypto.getRandomValues(new Uint8Array(16)), name:"Asset Capture", displayName:"Asset Capture"},
+  const c = await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:TEXT.appName, id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)), name:TEXT.appName, displayName:TEXT.appName},
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}], timeout:60000, attestation:"none",
     authenticatorSelection:{authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged"}}});
   localStorage.setItem("pmbh-bio", b64u(c.rawId));
@@ -1895,6 +2058,7 @@ async function boot(){
   booted = true;
   setTemplate(""); show("list"); renderReader();
   await loadRecords();
+  try { await restoreDraft(); } catch(e) {}
   setTimeout(() => { getOcr().catch(()=>{}); }, 2500);   // have the on-phone reader ready before it is needed
 }
 const lockErr = e => { const c = e && e.code; return c==="bad" ? "That code was not accepted. Check the link you were sent." : c==="net" ? "No connection. Connect once to unlock; after that the app works offline." : "This phone could not unlock the app. Update the browser and try again."; };
@@ -1940,6 +2104,7 @@ $("btn-unlock").onclick = async () => {
   catch(e) { $("lock-err").textContent = lockErr(e); }
   finally { btn.disabled = false; btn.textContent = "Unlock"; }
 };
+try { const t = localStorage.getItem("pmbh-text"); if (t) document.documentElement.dataset.text = t; } catch(e) {}
 (async function start(){
   const hk = /[#&]key=([^&]+)/.exec(location.hash), hc = /[#&]code=([^&]+)/.exec(location.hash);
   if (hk) { try { localStorage.setItem("pmbh-ocrkey", decodeURIComponent(hk[1])); localStorage.setItem("pmbh-reader","online"); localStorage.removeItem("pmbh-ocrmodel"); reader = "online"; } catch(e) {} }
