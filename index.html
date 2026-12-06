@@ -269,7 +269,7 @@ section.grp .fields{padding:0 16px 16px}
 .warnbox{border-radius:var(--r);padding:14px;background:var(--warn-soft);color:var(--warn);display:flex;flex-direction:column;gap:6px}
 .warnbox b{font:700 calc(22px*var(--fs)) var(--display)}
 .warnbox p{margin:0;font-size:calc(19px*var(--fs));color:inherit}
-.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--plate);color:var(--plate-ink);padding:10px 16px;border-radius:999px;font-size:calc(19px*var(--fs));z-index:40;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--plate);color:var(--plate-ink);padding:10px 16px;border-radius:16px;font-size:calc(19px*var(--fs));z-index:40;max-width:90%;text-align:center;box-shadow:var(--shadow)}
 @keyframes nudge{0%,100%{transform:none}30%{transform:scale(1.06)}60%{transform:scale(.98)}}
 .btn.nudge{animation:nudge .6s ease-out 2;box-shadow:0 0 0 4px var(--accent-soft)}
 @media (prefers-reduced-motion: reduce){.btn.nudge{animation:none}}
@@ -340,7 +340,7 @@ html[data-text="largest"]{--fs:1.3}
       <div class="reader" id="tplpick" style="margin:0 0 14px"></div>
       <h2>Take photos of the asset</h2>
       <div class="photos" id="photos"></div>
-      <div class="note" style="margin:4px 0 12px">Take as many as you like: the nameplate, the asset tag, labels, the bar code, the whole asset. The app reads every photo and works out the make, model, serial number, asset ID, label, bar code and manufacture date.</div>
+      <div class="note" style="margin:4px 0 12px">Take as many as you like: the nameplate, the asset tag, labels, the bar code, the whole asset. The app reads every photo and suggests the make, model, serial number, asset ID, label, bar code and manufacture date. Check each suggestion against the photos.</div>
       <div class="row2">
         <button type="button" class="btn primary" id="btn-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</button>
         <button type="button" class="btn" id="btn-gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>From gallery</button>
@@ -389,13 +389,13 @@ let STEP_LAYOUT = [
   {id:"photo",t:"Photo"},
   {id:"plate",t:"Details",h:"Check the details",sub:"Compare each value with the photos. Tap a photo to zoom in.",f:["make","modelName","model","serial","mfgDate"],
     box:{t:"Specification",note:"Matched from the make and model number. Pick another if it is not right.",f:["spec","cls"],groups:["Spec Information"]}},
-  {id:"asset",t:"Asset",h:"What is it, and where?",sub:"The name is built for you from the asset type, service area, label and capacity.",f:["id","barcode","parent","atype","area","label","cap","name","location","position","fixed"]},
+  {id:"asset",t:"Asset",h:"What is it, and where?",sub:"The name is built for you from the asset type, service area, label and capacity.",f:["id","barcode","atype","area","label","cap","name","location","position","fixed"]},
   {id:"cond",t:"Condition",h:"What condition is it in?",sub:"Tap one in each row.",f:["condition","criticality","env","util","assessDate","cstDCAssessedByTX","comments"],tabs:["Assessment"]},
   {id:"maint",t:"Maintenance",h:"Maintenance",sub:"How it is maintained and who services it.",f:["maintType","maintPriority","maintStrategy","agent"],groups:["Maintenance Details"]},
   {id:"own",t:"Ownership",h:"Ownership",sub:"Who owns and runs it. Optional.",f:["org","operator","ownStatus","ownType","triCurrencyUO","cstICTPurposeTX"],groups:["Details","Units"]},
   {id:"buy",t:"Purchase",h:"Purchase",sub:"Optional. Fill in what you know.",f:["po","triPODA","cost","supplier","cstICTInvoiceNumberTX"],groups:["Purchase Details"]},
   {id:"dates",t:"Dates",h:"Dates and life",sub:"Optional. Fill in what you know.",f:["inService","warrStart","warrEnd","life"],groups:["Asset Status","Life Cycle"]},
-  {id:"more",t:"Other",h:"Other details",sub:"Optional. Fill in what you know.",rest:true}];
+  {id:"more",t:"Other",h:"Other details",sub:"Optional. Fill in what you know.",f:["parent"],rest:true}];
 // Choices that depend on another choice. The parent narrows the child's options, and picking a child fills its parent.
 let DEPENDS = {ownType:{parent:"ownStatus", map:{"Owned":["Purchased","Donated","Government Grant"], "Not Owned":["Leased","Rented","Borrowed","Consumables Lease"]}}};
 // Values that usually follow from the asset type: [discipline group, regex on the type name, {key: value}]. Only empty fields are filled.
@@ -405,6 +405,9 @@ let TYPE_FILLS = [
   ["Mechanical", /cooling tower|evaporative condenser|boiler|pressure vessel|warm water/i, {maintType:"Statutory"}],
   ["Hydraulics", /backflow|thermostatic|warm water|tmv/i, {maintType:"Statutory"}],
   ["Electrical", /emergency light|exit sign|evacuation/i, {maintType:"Statutory"}]];
+let VBIS_ONLY = ["building","security","technology"];   // categories whose specification must be VBIS-coded
+const isVbis = v => /^\s*[A-Za-z]{2,4}(-[A-Za-z0-9]+)+ - /.test(String(v||""));
+const vbisRequired = r => VBIS_ONLY.includes((r && r.tpl) || "building");
 let LOCAL_TAG = ["position","parent","warrStart","warrEnd"];   // fields marked as local additions (not checked by the target system)
 let PICKERS = {};   // list name -> {title, strip, ph, hint, free}: overrides how a list's search sheet is worded
 let TEXT = {
@@ -428,6 +431,7 @@ function applyConfig(c){
   if ("defaultOrg" in c) DEFAULT_ORG = c.defaultOrg || "";
   if (c.sticky) STICKY = c.sticky; if (c.nameParts) NAMEPARTS = c.nameParts;
   if (c.depends) DEPENDS = c.depends;
+  if (c.vbisOnly) VBIS_ONLY = c.vbisOnly;
   if (c.typeFills) TYPE_FILLS = c.typeFills.map(([g,re,v]) => [g, new RegExp(re,"i"), v]);
   if (c.classRules) CLASS_RULES = c.classRules.map(([g,re,v]) => [g, new RegExp(re,"i"), v]);
   document.title = TEXT.appName; document.querySelectorAll("h1.appname").forEach(h => h.textContent = TEXT.appName);
@@ -476,7 +480,8 @@ function defsFor(id){
     steps.push(o);
   }
   const restSt = STEP_LAYOUT.find(st => st.rest);
-  if (restSt) { const groups = [];
+  if (restSt) { const groups = [], own = (restSt.f||[]).filter(k => Fm[k]);
+    if (own.length) groups.push({t:"Other details", f:own});
     for (const k of order) if (!used.has(k)) { const t = Fm[k].group==="Other" ? "Other details" : Fm[k].group; let g = groups.find(g=>g.t===t); if (!g) groups.push(g = {t,f:[]}); g.f.push(k); }
     steps.push({id:restSt.id, t:restSt.t, h:restSt.h, sub:restSt.sub, groups}); }
   const shown = steps.filter(st => st.id==="photo" || (st.f ? st.f.length || st.box : st.groups.length));
@@ -596,7 +601,7 @@ async function autoTypeFills(){
   for (const [g, re, vals] of TYPE_FILLS) { if (g!==meta.g || !re.test(meta.t)) continue;
     for (const [k, v] of Object.entries(vals)) { if (!F[k] || (cur[k] && !aiFilled.has(k)) || cur[k]===v) continue;
       if (F[k].opts && !F[k].opts.includes(v)) continue;
-      cur[k] = v; aiFilled.add(k); aiWhy[k] = "usual for this asset type"; changed = true; }
+      cur[k] = v; aiFilled.add(k); aiWhy[k] = "as usual for this asset type"; changed = true; }
     break; }
   if (changed) { dirty = true; if (!$("view-edit").hidden) renderForm(); }
 }
@@ -621,7 +626,7 @@ async function autoClass(){
   const meta = T.meta.find(o => o.t===cur.atype); if (!meta) return;
   const rule = CLASS_RULES.find(([g, re]) => g===meta.g && re.test(meta.t)); if (!rule || !rule[2]) return;
   const hit = C.raw.find(o => o.toUpperCase().startsWith(rule[2]+" - ")); if (!hit || cur.cls===hit) return;
-  cur.cls = hit; aiFilled.add("cls"); aiWhy.cls = "filled from the asset type"; dirty = true;
+  cur.cls = hit; aiFilled.add("cls"); aiWhy.cls = "from the asset type"; dirty = true;
   if (!$("view-edit").hidden) renderForm();
 }
 // Fill the specification when exactly one entry has this make and model number; then name the asset type from it.
@@ -637,7 +642,7 @@ async function matchSpec(L){
   }
   const codes = ((meta && meta.v) || []).map(v => v.toUpperCase());
   if (pick && codes.length && specCode(pick.toUpperCase()) && !codeFits(pick.toUpperCase(), codes)) pick = "";   // its VBIS class doesn't fit the asset type: suggest it, don't fill it
-  if (pick && (!cur.spec || aiFilled.has("spec")) && cur.spec!==pick) { cur.spec = pick; aiFilled.add("spec"); aiWhy.spec = "matched to the model number"; dirty = true; }
+  if (pick && (!cur.spec || aiFilled.has("spec")) && cur.spec!==pick) { cur.spec = pick; aiFilled.add("spec"); aiWhy.spec = "from the model number"; dirty = true; }
   if (cur.spec && (!cur.atype || aiWhy.atype==="from the specification")) {
     const t = await typeFromSpec(cur.spec);
     if (t && cur.atype!==t) { cur.atype = t; aiFilled.add("atype"); aiWhy.atype = "from the specification"; if (!cur.nameManual) cur.name = buildName(cur); }
@@ -695,7 +700,7 @@ const timeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>
 const lists = {};
 /* The lists are built into the app in encrypted form (data.bin). An access code, normally delivered inside an
    invitation link, unlocks them once; after that they are kept on the phone. Nothing in the app can change them. */
-const PACK_VERSION = "2026-12-06a";
+const PACK_VERSION = "2026-12-06b";
 const cleanCode = c => String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const savedCode = () => { try { return localStorage.getItem("pmbh-code")||""; } catch(e) { return ""; } };
 async function fetchPack(code){
@@ -869,7 +874,7 @@ async function restoreDraft(){
   return true;
 }
 
-const missing = r => defsOf(r).req.filter(k => !String(r[k]||"").trim());
+const missing = r => defsOf(r).req.filter(k => !String(r[k]||"").trim() || (k==="spec" && vbisRequired(r) && !isVbis(r[k])));
 const needText = (r, m) => "Needs "+m.slice(0,2).map(k=>defsOf(r).F[k].label.toLowerCase()).join(" and ")+(m.length>2?" and "+(m.length-2)+" more":"");
 function show(view){ $("view-bio").hidden = view!=="bio"; $("view-lock").hidden = view!=="lock"; $("view-list").hidden = view!=="list"; $("view-edit").hidden = view!=="edit"; window.scrollTo(0,0); }
 
@@ -956,7 +961,7 @@ function renderList(){
 /* ---------- edit view ---------- */
 let step = 0;
 function openEdit(rec){
-  curIsNew = !rec; curAdded = []; aiFilled = new Set(); aiWhy = {}; specSugg = []; dirty = false; ocrCache.clear();
+  catHint = null; curIsNew = !rec; curAdded = []; aiFilled = new Set(); aiWhy = {}; specSugg = []; dirty = false; ocrCache.clear();
   if (rec) { cur = JSON.parse(JSON.stringify(rec)); if (!cur.tpl) cur.tpl = "building"; setTemplate(cur.tpl); if (cur.name && cur.name !== buildName(cur)) cur.nameManual = true; }
   else {
     let tid = ""; try { tid = localStorage.getItem("pmbh-tpl")||""; } catch(e) {}
@@ -973,14 +978,22 @@ function openEdit(rec){
   $("form").replaceChildren();
   setAi(null); renderTplPick(); renderPhotos(); renderForm(); show("edit");
 }
+// Each category goes to its own Excel file in its own template's columns, so the category must match the asset.
+function switchCategory(id, say){
+  if (!cur || cur.tpl===id) return;
+  cur.tpl = id; setTemplate(id); try { localStorage.setItem("pmbh-tpl", id); } catch(e) {}
+  specSugg = []; dirty = true; if (!cur.nameManual) cur.name = buildName(cur);
+  if (aiFilled.has("cls")) { delete cur.cls; aiFilled.delete("cls"); }
+  if (cur.spec && (aiFilled.has("spec") || (vbisRequired(cur) && !isVbis(cur.spec)))) { delete cur.spec; aiFilled.delete("spec"); }
+  if (step >= STEPS.length) step = STEPS.length-1;
+  renderTplPick(); renderForm(); autoClass(); if (cur.make || cur.model || cur.atype) queueSugg();
+  if (say) toast("Moved to "+TPL.title+". It will be saved in the "+TPL.title+" Excel file.");
+}
+const catOf = o => (o && o.c) || "building";
+const catTitle = id => ((PACK.templates.find(t=>t.id===id)||{}).title) || id;
 function renderTplPick(){
   const box = $("tplpick"); box.replaceChildren(el("span",{class:"lab",text:"Asset category"}));
-  for (const t of PACK.templates) box.append(el("button",{type:"button",class:"optb","aria-pressed":cur.tpl===t.id?"true":"false",text:t.title,onclick:()=>{
-    if (cur.tpl===t.id) return;
-    cur.tpl = t.id; setTemplate(t.id); try { localStorage.setItem("pmbh-tpl", t.id); } catch(e) {}
-    specSugg = []; dirty = true; if (!cur.nameManual) cur.name = buildName(cur);
-    if (aiFilled.has("cls")) { delete cur.cls; aiFilled.delete("cls"); }
-    renderTplPick(); renderForm(); autoClass(); if (cur.make || cur.model) queueSugg(); }}));
+  for (const t of PACK.templates) box.append(el("button",{type:"button",class:"optb","aria-pressed":cur.tpl===t.id?"true":"false",text:t.title,onclick:()=>switchCategory(t.id)}));
 }
 function stepState(i){
   const st = STEPS[i]; if (st.id==="photo") return cur.photos.length ? "done" : "";
@@ -1011,7 +1024,7 @@ function renderPhotos(){
 }
 function fieldNode(k){
   const f = F[k], id = "f-"+k;
-  const lab = el("label",{for:id}, f.label, f.req ? el("span",{class:"req",text:"required"}) : null, aiFilled.has(k) ? el("span",{class:"chip ai",text:aiWhy[k]||"from photo"}) : null);
+  const lab = el("label",{for:id}, f.label, f.req ? el("span",{class:"req",text:"required"}) : null, aiFilled.has(k) ? el("span",{class:"chip ai",text:"Suggested "+(aiWhy[k]||"from photo")+". Check it"}) : null);
   let ctl;
   const set = v => { cur[k] = v; dirty = true; aiFilled.delete(k); delete aiWhy[k];
     if (k==="name") cur.nameManual = v.trim() !== buildName(cur);
@@ -1022,7 +1035,7 @@ function fieldNode(k){
       const i = f.opts.indexOf(o);
       const b = el("button",{type:"button",class:"optb","aria-pressed":cur[k]===o?"true":"false",onclick:()=>{
         if (cur[k]===o) return; set(o);
-        if (k==="condition" && !cur.assessDate) { cur.assessDate = today(); aiFilled.add("assessDate"); aiWhy.assessDate = "today"; }
+        if (k==="condition" && !cur.assessDate) { cur.assessDate = today(); aiFilled.add("assessDate"); aiWhy.assessDate = "as today"; }
         if (f.dep) { const par = Object.keys(f.dep.map).find(x => f.dep.map[x].includes(o)); if (par && cur[f.dep.parent]!==par) { cur[f.dep.parent] = par; aiFilled.add(f.dep.parent); aiWhy[f.dep.parent] = "from "+f.label.toLowerCase(); } }
         for (const [ck, dep] of Object.entries(DEPENDS)) if (dep.parent===k && cur[ck] && !(dep.map[o]||[]).includes(cur[ck])) cur[ck] = "";
         renderForm(); nextQuestion(k); }});
@@ -1065,17 +1078,13 @@ function fieldNode(k){
     node.append(q);
     if (v && !pre && ASSET_PREFIXES.length) node.append(el("div",{class:"fnote bad",text:"Asset IDs start with "+ASSET_PREFIXES.join(", ")+". Check this one."}));
   }
-  if (k==="parent") {
-    const ids = [...new Set(records.filter(r=>r.key!==cur.key && r.id).slice(-6).reverse().map(r=>r.id))];
-    if (ids.length) { const q = el("div",{class:"quick",role:"group","aria-label":"Recent asset IDs"}, el("span",{class:"note",text:"Recent:",style:"align-self:center"}));
-      ids.forEach(x => q.append(el("button",{type:"button","aria-pressed":cur.parent===x?"true":"false",text:x,onclick:()=>{ cur.parent = x; dirty = true; renderForm(); }}))); node.append(q); }
-  }
+
   return node;
 }
 function fillSugg(box){
   box.replaceChildren();
   const have = String(cur.spec||"");
-  if (have && !/^[A-Za-z]{2,4}-[A-Za-z0-9]/.test(have.trim())) box.append(el("div",{class:"note",text:"Note: this specification is not in the VBIS format (for example \u201cME-FCU-\u2026\u201d). That is fine, but if a VBIS-coded one exists for this model, it is preferred."}));
+  if (have && vbisRequired(cur) && !isVbis(have)) box.append(el("div",{class:"fnote bad",text:"This specification is not VBIS-coded, so it cannot be used for "+TPL.title+". Choose a VBIS-coded one (for example \u201cME-FCU - \u2026\u201d)."}));
   if (have) loadList(specSrc()).then(L => { if (!L.failed && cur.spec===have && !L.raw.includes(have) && !box.querySelector(".chip")) box.prepend(el("span",{class:"chip warn",text:"Not in the template's specification list"})); });
   const opts = specSugg.filter(s=>s!==have);
   if (!opts.length && !have && (cur.make || cur.model)) box.append(el("div",{class:"note",text:"No specification in AFM matches this make and model number. Search the list, or ask for a new specification to be created."}));
@@ -1087,9 +1096,34 @@ function syncName(){
 }
 let suggTimer;
 function queueSugg(){ clearTimeout(suggTimer); suggTimer = setTimeout(updateSugg, 350); }
+// Does this asset belong in another category? Its asset type says so, or its make and model are only in another category's list.
+let catHint = null;
+async function checkCategory(){
+  if (!cur) return; const forKey = cur.key; let hint = null;
+  const T = await loadList("types"), meta = T.meta && cur.atype ? T.meta.find(o => o.t===cur.atype) : null;
+  if (meta && catOf(meta)!==cur.tpl && PACK.templates.some(t=>t.id===catOf(meta))) hint = {id:catOf(meta), why:"The asset type \u201c"+cur.atype+"\u201d belongs to "+catTitle(catOf(meta))+"."};
+  const md = String(cur.model||"").trim();
+  if (!hint && md.length>=4 && !specSugg.length) {
+    const mine = specSrc();
+    for (const t of PACK.templates) { if (t.id===cur.tpl) continue; const src = (defsFor(t.id).F.spec||{}).src; if (!src || src===mine) continue;
+      const L = await loadList(src), hits = suggestSpecs(L, cur.make, md, "", []);
+      if (specExact && hits.length) { hint = {id:t.id, why:"This make and model are in the "+t.title+" specification list, not the "+TPL.title+" one."}; break; } }
+    specExact = false;
+  }
+  if (!cur || cur.key!==forKey) return;
+  const was = JSON.stringify(catHint); catHint = hint; if (JSON.stringify(hint)!==was && !$("view-edit").hidden) renderForm();
+}
+function catHintNode(){
+  if (!catHint || catHint.id===cur.tpl) return null;
+  const id = catHint.id;
+  return el("div",{class:"banner",style:"margin:0 0 14px"}, el("b",{text:"Is this "+catTitle(id)+"? "}), catHint.why+" Each category is saved in its own Excel file, in its own columns.",
+    el("div",{style:"display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"},
+      el("button",{type:"button",class:"btn primary",text:"Move to "+catTitle(id),onclick:()=>{ catHint = null; switchCategory(id, true); }}),
+      el("button",{type:"button",class:"btn",text:"Keep as "+TPL.title,onclick:()=>{ catHint = {id:cur.tpl}; renderForm(); }})));
+}
 async function updateSugg(){
   const L = await loadList(specSrc()); if (!cur) return;
-  const before = cur.spec; await matchSpec(L); if (cur.spec!==before) { renderForm(); autoClass(); return; }
+  const before = cur.spec; await matchSpec(L); await checkCategory(); if (!cur) return; if (cur.spec!==before) { renderForm(); autoClass(); return; }
   const box = $("spec-sugg"); if (box) fillSugg(box);
 }
 // After a choice is tapped, bring the next question into view (no swiping needed); on the last one, point at Next.
@@ -1114,6 +1148,7 @@ function renderForm(){
     if (st.id==="plate" && cur.photos.length) { const strip = el("div",{class:"strip",style:"margin:0 0 14px"});
       cur.photos.forEach((p,i) => { const im = el("img",{alt:"Photo "+(i+1)+". Tap to zoom",onclick:()=>openZoom(p,i)}); Store.photoUrl(p).then(u => { if (u) im.src = u; }); strip.append(im); });
       panel.append(strip); }
+    const ch = (st.id==="plate" || st.id==="asset") ? catHintNode() : null; if (ch) panel.append(ch);
     const dup = st.id==="plate" ? dupOf(cur) : null;
     if (dup) panel.append(el("div",{class:"banner",style:"margin:0 0 14px",text:"Possible duplicate: asset "+dup.n+" ("+dup.name+") has the same "+dup.why+"."}));
     panel.append(el("div",{class:"fields"}, st.f.map(fieldNode)));
@@ -1742,8 +1777,12 @@ function openPicker(k){
     const input = el("input",{type:"search",id:"pick-q",placeholder:S.ph,autocomplete:"off","aria-label":S.ph});
     const res = el("div",{class:"results"});
     body.append(input, res);
-    const choose = v => { cur[k] = v; dirty = true; aiFilled.delete(k); if (NAMEPARTS.includes(k) && !cur.nameManual) cur.name = buildName(cur); if (k==="atype") { queueSugg(); autoClass(); autoTypeFills(); } if (k==="spec") { delete aiWhy.spec; fillFromSpec().then(() => { if (cur) renderForm(); }); } close(); renderForm(); };
-    const L = await loadList(f.src);
+    const choose = v => { cur[k] = v; dirty = true; aiFilled.delete(k); if (NAMEPARTS.includes(k) && !cur.nameManual) cur.name = buildName(cur); if (k==="atype") { catHint = null; queueSugg(); autoClass(); autoTypeFills(); } if (k==="spec") { delete aiWhy.spec; fillFromSpec().then(() => { if (cur) renderForm(); }); } close(); renderForm(); };
+    let L = await loadList(f.src), Lo = null;
+    if (k==="atype" && L.meta) {
+      const part = keep => { const idx = L.meta.map((o,i)=>i).filter(i => keep(L.meta[i])); return {raw:idx.map(i=>L.raw[i]), up:idx.map(i=>L.up[i]), meta:idx.map(i=>L.meta[i])}; };
+      Lo = part(o => catOf(o)!==cur.tpl); L = part(o => catOf(o)===cur.tpl); if (!L.raw.length) L.meta = null;
+    }
     const show = v => (v.startsWith(S.strip)?v.slice(S.strip.length):v).trim();
     let group = "";
     const draw = () => {
@@ -1768,9 +1807,14 @@ function openPicker(k){
         items = searchList(L, q);
         if (!items.length) res.append(el("div",{class:"note",text:"No match in the template list.",style:"padding:8px 0"}));
       }
+      if (Lo && q) { const other = searchList(Lo, q, 8);
+        if (other.length) { res.append(el("div",{class:"note",text:"In another category (tap to switch):",style:"padding:10px 0 2px"}));
+          for (const v of other) { const o = Lo.meta[Lo.raw.indexOf(v)];
+            res.append(el("button",{type:"button",onclick:()=>{ switchCategory(catOf(o), true); choose(v); }}, v, el("small",{text:" · "+catTitle(catOf(o)),style:"color:var(--muted)"}))); } } }
       const seen = new Set();
       for (const v of items) { const key = show(v).replace(/\s+/g," ").toUpperCase(); if (seen.has(key)) continue; seen.add(key); res.append(el("button",{type:"button",text:show(v),onclick:()=>choose(v)})); }
-      if (q && !items.some(v=>v.trim().toUpperCase()===q.toUpperCase())) res.append(el("button",{type:"button",class:"free",onclick:()=>choose(q)}, "Use “"+q+"” as typed", el("small",{text:S.free || "Not in the template list. The data load may reject it."})));
+      if (q && k==="spec" && vbisRequired(cur) && !isVbis(q)) res.append(el("div",{class:"note",text:"Only VBIS-coded specifications can be used for "+TPL.title+".",style:"padding:8px 0"}));
+      else if (q && !items.some(v=>v.trim().toUpperCase()===q.toUpperCase())) res.append(el("button",{type:"button",class:"free",onclick:()=>choose(q)}, "Use “"+q+"” as typed", el("small",{text:S.free || "Not in the template list. The data load may reject it."})));
     };
     let t; input.addEventListener("input",()=>{ clearTimeout(t); t=setTimeout(draw,120); });
     if (k==="spec" && !specSugg.length && (cur.make||cur.model)) input.value = [cur.make,cur.model].filter(Boolean).join(" ");
@@ -1891,6 +1935,9 @@ function openExport(){
     if (!records.length) return body.append(el("p",{text:"Add at least one asset first.",style:"margin:0"}));
     const need = records.filter(r=>missing(r).length).length, nPhotos = records.reduce((n,r)=>n+(r.photos||[]).length,0);
     const status = el("div",{class:"note",role:"status"});
+    const per = PACK.templates.map(t => [t, records.filter(r => defsOf(r).tpl.id===t.id).length]).filter(([,n]) => n);
+    body.append(el("div",{class:"opt"}, el("h3",{text:per.length===1 ? "1 Excel file" : per.length+" Excel files, one for each category"}),
+      el("ul",{style:"margin:6px 0 0;padding-left:22px"}, ...per.map(([t,n]) => el("li",{text:t.title+": "+n+(n===1?" asset":" assets")+", in the "+t.title+" template's columns"})))));
     body.append(el("div",{class:"warnbox"}, el("b",{text:"This is not the final upload file"}),
       el("p",{text:TEXT.exportNote})),
       el("ol",{class:"steps"}, el("li",{text:"Save the file on this phone."}), el("li",{text:"Copy it to your PC: USB cable, or however you normally move files from this phone."}),
@@ -1909,7 +1956,7 @@ function openExport(){
           records = left; renderList(); toast(left.length ? left.length+" assets could not be deleted. Try again." : "List cleared."); }})));
   });
 }
-const APP_VERSION = "6 Dec 2026, build 31";
+const APP_VERSION = "6 Dec 2026, build 32";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
