@@ -854,18 +854,26 @@ let aiCtl = null, dirty = false;
 /* Work in progress is kept on the phone every couple of seconds, and whenever the app goes to the background,
    so a reload (low memory, camera, network change) never loses what was entered. */
 let draftSig = "";
-async function saveDraft(){
-  if (!cur || !dirty) return;
-  const d = {rec:cur, isNew:curIsNew, added:curAdded, step, ai:[...aiFilled], why:aiWhy, at:Date.now()}, sig = JSON.stringify(d.rec)+step;
-  if (sig===draftSig) return; draftSig = sig;
-  try { await Store.setKV("draft", JSON.parse(JSON.stringify(d))); } catch(e) {}
+// Saved twice: at once into the phone's quick storage (it survives even an instant reload), and into the main storage.
+function draftNow(){
+  if (!cur || !dirty) return null;
+  const d = {rec:cur, isNew:curIsNew, added:curAdded, step, ai:[...aiFilled], why:aiWhy, at:Date.now()};
+  const sig = JSON.stringify(d.rec)+step; if (sig===draftSig) return null; draftSig = sig;
+  try { localStorage.setItem("pmbh-draft", JSON.stringify(d)); } catch(e) {}
+  return d;
 }
-function clearDraft(){ draftSig = ""; Store.setKV("draft", null).catch(()=>{}); }
-setInterval(saveDraft, 2000);
+async function saveDraft(){ const d = draftNow(); if (d) { try { await Store.setKV("draft", JSON.parse(JSON.stringify(d))); } catch(e) {} } }
+function clearDraft(){ draftSig = ""; try { localStorage.removeItem("pmbh-draft"); } catch(e) {} Store.setKV("draft", null).catch(()=>{}); }
+setInterval(saveDraft, 1000);
+document.addEventListener("input", () => saveDraft());                       // after each keystroke
+document.addEventListener("click", () => setTimeout(saveDraft, 0));          // after each tap (choices, lists, steps)
 document.addEventListener("visibilitychange", () => { if (document.visibilityState==="hidden") saveDraft(); });
-window.addEventListener("pagehide", saveDraft);
+window.addEventListener("pagehide", () => saveDraft());
 async function restoreDraft(){
-  const d = await Store.getKV("draft"); if (!d || !d.rec || !d.rec.key) return false;
+  let d = await Store.getKV("draft"), q = null;
+  try { q = JSON.parse(localStorage.getItem("pmbh-draft")||"null"); } catch(e) {}
+  if (q && q.rec && (!d || !d.rec || (q.at||0) >= (d.at||0))) d = q;   // the newer of the two copies
+  if (!d || !d.rec || !d.rec.key) return false;
   openEdit(d.isNew ? null : d.rec);
   cur = d.rec; curIsNew = !!d.isNew; curAdded = d.added || []; aiFilled = new Set(d.ai||[]); aiWhy = d.why || {}; dirty = true;
   setTemplate(cur.tpl || ""); step = Math.min(d.step||0, STEPS.length-1);
@@ -1186,7 +1194,7 @@ async function addFiles(fileList){
   setAi({busy:true,msg:"Saving photo…"});
   const added = [];
   for (const f of files) {
-    try { const b = await shrink(f); const p = await Store.addPhoto(b); cur.photos.push(p); curAdded.push(p); added.push(p); dirty = true; }
+    try { const b = await shrink(f); const p = await Store.addPhoto(b); cur.photos.push(p); curAdded.push(p); added.push(p); dirty = true; saveDraft(); }
     catch(e) { toast("That file could not be read as a photo."); }
   }
   renderPhotos();
@@ -1956,7 +1964,7 @@ function openExport(){
           records = left; renderList(); toast(left.length ? left.length+" assets could not be deleted. Try again." : "List cleared."); }})));
   });
 }
-const APP_VERSION = "6 Dec 2026, build 32";
+const APP_VERSION = "6 Dec 2026, build 33";
 let installEvt = null;
 const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!$("view-list").hidden) renderList(); });
